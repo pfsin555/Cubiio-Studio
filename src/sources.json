@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "pfsin555/cubiio1R",
+    "ref": "63c2995050b73c93cdf019770826e4c987d61492",
+    "blob": "d5484283dbb8a0e5725217b8bbeb207fa7013767",
+    "version": "1.7"
+  },
+  {
+    "repo": "pfsin555/cubiio2R",
+    "ref": "c8a4464506584eebc95a868d8b9358710178f080",
+    "blob": "60d78dad2a942dda292012bcb4228a1577e480be",
+    "version": "2.1.0"
+  },
+  {
+    "repo": "pfsin555/cubiio3R",
+    "ref": "678e40b57c4eaf24b3c9526c2f758fbefb955401",
+    "blob": "46dc56b18c857d9daf988be1aeb3f1f80cf62ac0",
+    "version": "3.0.4"
+  }
+]

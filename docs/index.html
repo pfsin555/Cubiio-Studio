@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-Hant" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cubiio Studio">
+<meta name="application-version" content="0.9.0">
+<title>Cubiio Studio</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>html:not(.st-live){background:#edf3f3}
+html.dark:not(.st-live){background:#0b0c0c}
+#studio{--paper:#fff;--ink:#171c1d;--low:#555f60;--line:#d8e1e1;--panel:#f6f9f9;box-sizing:border-box;width:min(888px,96vw);max-width:calc(100vw - 20px);max-height:92dvh;padding:clamp(18px,3.4vw,40px);border:0;border-radius:14px;background:var(--paper);color:var(--ink);margin:auto;font:15px/1.45 "Segoe UI","Microsoft JhengHei",sans-serif;overscroll-behavior:contain}
+.dark #studio{--paper:#151818;--ink:#f6f9f9;--low:#b9c2c2;--line:#394040;--panel:#1e2222}
+#studio::backdrop{background:#10181875}
+html:not(.st-live) #studio::backdrop{background:transparent}
+#studio *{box-sizing:border-box}
+#studio [hidden],#st-model[hidden],#app-logo[hidden]+#st-model, .header-leading:has(#app-back:not([hidden])) #st-model{display:none!important}
+#studio button,#st-model{font:inherit;cursor:pointer;color:inherit;border:none;padding:0;background:none}
+#studio button:focus-visible,#st-model:focus-visible{outline:3px solid #16869c;outline-offset:3px}
+#studio .st-bar{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.6px}
+#studio .st-bar svg{width:32px;height:32px}
+.dark .st-bar svg{filter:invert(1)}
+#studio .st-bar small{margin-right:auto}
+#studio strong{font-weight:650}
+#studio .st-bar button,#st-confirm button{min-width:40px;min-height:36px;padding:5px 10px;font-size:14px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+#studio #st-close{font-size:24px;line-height:1}
+#studio h1{outline:none;font-size:22px;line-height:1.4;margin:32px 0 16px;font-weight:600}
+#studio .st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#studio [data-model]{border:1px solid var(--line);border-radius:10px;display:grid;text-align:left;padding:0 18px 16px;position:relative;align-items:center;transition:background .15s,border-color .15s}
+#studio [data-model="1"]{--tone:#108e8c}
+#studio [data-model="2"]{--tone:#da641d}
+#studio [data-model="3"]{--tone:#175b9a}
+.dark #studio [data-model="1"]{--tone:#85d0d1}
+.dark #studio [data-model="2"]{--tone:#ff924c}
+.dark #studio [data-model="3"]{--tone:#75b3ec}
+#studio [data-model]:hover,#studio [data-model][aria-current],#studio [data-model].st-pending{border-color:var(--tone);background:var(--panel)}
+#studio [data-model]:after{content:"";position:absolute;bottom:24px;right:20px;width:8px;height:8px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+#studio [data-model][aria-current]:after{width:6px;height:12px;transform:rotate(135deg);color:var(--tone)}
+#studio .st-drawing{color:var(--tone);stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.45;padding:12px 0;width:100%;height:158px}
+#studio .st-fill{fill:currentColor;fill-opacity:.12}
+#studio .st-model{font-size:21px;font-weight:600;letter-spacing:-.5px;display:flex;align-items:baseline;gap:8px}
+#studio small,#studio .st-desc,#studio #st-hint{font-size:14px;color:var(--low);font-weight:400;letter-spacing:0}
+#studio small{font-size:12px}
+#studio .st-desc{margin:4px 0 16px}
+#studio .st-link{font-size:14px;font-weight:500;border-top:1px solid var(--line);padding:12px 0 0}
+#studio #st-hint{margin:20px 0 0}
+#st-confirm{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#studio #st-switch{color:var(--paper);background:var(--ink);padding-inline:16px}
+#st-model{display:flex;align-items:center;justify-content:center;gap:7px;margin-left:3px;min-height:38px;min-width:36px;font:600 14px "Segoe UI",sans-serif;white-space:nowrap}
+#st-model:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 0}
+.header-leading:has(#st-model){gap:2px}
+@media(max-width:760px){
+  #studio{width:min(96vw,490px)}
+  #studio .st-grid{grid-template-columns:1fr;gap:10px}
+  #studio [data-model]{grid-template-columns:26% 1fr;column-gap:12px;padding:12px}
+  #studio .st-drawing{grid-row:1/4;height:auto;padding:0}
+  #studio .st-desc{font-size:13px;margin:2px 0}
+  #studio .st-link{border:0;padding:0;font-size:13px}
+  #studio [data-model]:after{bottom:calc(50% - 4px);right:14px}
+  #studio h1{margin:20px 0 12px;font-size:19px}
+  #studio .st-model,#studio .st-bar{font-size:18px}
+  #studio #st-hint{font-size:13px;margin-top:14px}
+  #st-model span{display:inline}
+  #st-model{gap:4px;margin:0}
+}
+@media(max-width:540px){.header-leading #app-logo{display:none!important}#st-model{font-size:12px;gap:3px}}
+@media(max-width:370px){#studio .st-bar{font-size:16px;gap:6px}#studio .st-bar svg{width:25px;height:25px}#studio [data-model]{grid-template-columns:20% 1fr;gap:0 8px;padding:9px}#studio .st-desc{font-size:12px}}
+@media(max-width:370px){
+  .st-live .app-header #c2-connect{min-width:55px;max-width:68px;width:68px}
+}
+@media(max-width:480px){
+  .st-live #c2-device-status .status-command-row{display:flex;flex-flow:column;align-items:stretch;gap:6px}
+  .st-live #c2-device-status .status-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .st-live #c2-process-state{font-size:15px;line-height:1.35}
+  .st-live #c2-process-detail{font-size:12px;line-height:1.4}
+  .st-live #c2-device-status .job-actions{justify-content:space-between;max-width:100%}
+}
+#st-loading{position:fixed;inset:40% 0 auto;text-align:center;font:500 16px system-ui;color:#516668}
+.dark #st-loading{color:#c5cece}
+</style>
+</head>
+<body>
+<dialog id="studio" aria-labelledby="st-title">
+  <div class="st-bar">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048"><rect width="2048" height="2048" rx="118" fill="#151a1c"/><path fill="white" d="M1597.404 507.308 C1597.449 499.949 1591.416 493.55 1584.102 485.825 L1515.492 417.214 C1507.035 408.644 1501.459 403.181 1493.78 403.181 C1487.7 403.181 1482.261 407.684 1476.273 413.58 L941.651 946.373 L435.37 946.373 C411.875 946.373 410.047 955.378 410.047 976.405 L410.047 1073.515 C410.047 1094.427 412.287 1103.706 435.37 1103.706 L940.783 1103.706 L1472.799 1633.757 C1479.747 1640.75 1485.369 1644.819 1491.54 1644.819 C1499.402 1644.819 1505.207 1639.425 1512.932 1631.631 L1580.948 1562.907 C1589.907 1554.473 1594.89 1548.234 1594.89 1541.377 C1594.89 1536.029 1591.416 1530.293 1583.416 1522.408 L1084.951 1025.566 L1587.759 524.632 C1593.564 518.576 1597.404 513.548 1597.404 507.308 Z"/></svg><strong>Cubiio Studio</strong><small>v0.9.0</small>
+    <button type="button" id="st-lang" aria-label="Language">EN</button>
+    <button type="button" id="st-close" hidden aria-label="關閉">×</button>
+  </div>
+  <h1 id="st-title" tabindex="-1">選擇機型</h1>
+  <div class="st-grid">
+    <button type="button" data-model="1">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="matrix(1 .49 -1 .49 108 24)">
+          <path class="st-fill" d="M0 0H100V100H0Z"/>
+          <path d="M50 -12V112M-12 50H112" stroke-dasharray="4 4"/>
+          <path d="M0 12V0H12 M88 0H100V12 M100 88V100H88 M12 100H0V88" stroke-width="3"/>
+          <circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="4" fill="currentColor"/>
+        </g>
+        <path d="M108 22V65" stroke-dasharray="3 4"/>
+      </svg>
+      <span class="st-model">Cubiio</span><span class="st-desc">100 × 100 mm</span>
+      <span class="st-link">Bluetooth LE</span>
+    </button>
+    <button type="button" data-model="2">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="matrix(1 .5 -1 .5 88 19)">
+          <rect class="st-fill" width="120" height="85.7" rx="2"/>
+          <path d="M0 0H120V86M127 0H134M127 86H134M130 0V86"/>
+          <rect class="st-fill" y="25.7" width="85.7" height="60" rx="1" stroke-width="2"/>
+          <path d="M0 56H86M43 26V86" stroke-dasharray="4 4"/>
+          <path d="M6 86H0V80" stroke-width="4"/>
+        </g>
+      </svg>
+      <span class="st-model">Cubiio 2</span><span class="st-desc">A4 / A3</span>
+      <span class="st-link">Wi-Fi · USB</span>
+    </button>
+    <button type="button" data-model="3">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="rotate(-26 108 72)">
+          <path class="st-fill" d="M54 39H160A16 33 0 0 1 160 105H54A16 33 0 0 1 54 39Z"/>
+          <ellipse cx="54" cy="72" rx="16" ry="33" stroke-width="2"/>
+          <path d="M160 39A16 33 0 0 0 160 105M12 72H204" stroke-dasharray="4 4"/>
+          <path d="M108 116C140 116 140 28 108 28C99 28 94 34 91 41M88 32L91 42L101 38" stroke-width="2"/>
+          <path d="M95 108Q100 116 108 116M86 56Q82 75 89 94" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
+      <span class="st-model">Cubiio 3</span><span class="st-desc">標準・旋轉軸・直線軸</span>
+      <span class="st-link">Wi-Fi · USB</span>
+    </button>
+  </div>
+  <p id="st-hint" role="status"></p>
+  <div id="st-confirm" hidden>
+    <button id="st-cancel" type="button">取消</button><button id="st-switch" type="button"></button>
+  </div>
+</dialog>
+<noscript>請啟用 JavaScript 以使用 Cubiio Studio。</noscript>
+<template id="studio-notices"><pre>pfsin555/cubiio1R @ 63c2995050b73c93cdf019770826e4c987d61492
+MIT License
+Copyright (c) 2026 cubiio / pfsin555
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+---
+Third-Party Notices:
+- Tailwind CSS v3.4.18 (MIT License) - Copyright (c) Tailwind Labs, Inc.
+
+
+pfsin555/cubiio2R @ c8a4464506584eebc95a868d8b9358710178f080
+MIT License
+
+Copyright (c) 2026 pfsin555 / cubiio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+pfsin555/cubiio3R @ 678e40b57c4eaf24b3c9526c2f758fbefb955401
+MIT License
+
+Copyright (c) 2026 pfsin555
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></template>
+<p id="st-loading" role="status" hidden></p>
+<script>(() => {
+  'use strict';
+  const models=[{"file":"model-1.gz","sha":"09d10558a03415b0eabca0cf2251788ef856cf98495a8b12f6e39caee2116f17"},{"file":"model-2.gz","sha":"0bc95d9a7cbe0e2d1ced2aec16c2ac9d0960204601a3d7c60ab19a6d5422d664"},{"file":"model-3.gz","sha":"468203d50ed7de05620101a2e7a22f6d92ebb5a423b0171e3fe37af574055377"}];
+  const root=document.documentElement;
+  const id=name=>document.getElementById(name);
+  const dialog=id('studio'), close=id('st-close'), lang=id('st-lang'), hint=id('st-hint');
+  const buttons=[...dialog.querySelectorAll('[data-model]')];
+  const key='cubiio-studio-';
+  const modelName=n=>n==='1'?'Cubiio':'Cubiio '+n;
+  function get(k){try{return localStorage.getItem(key+k)}catch{return null}}
+  function save(k,v){try{localStorage.setItem(key+k,v)}catch{}}
+  const params=new URLSearchParams(location.search);
+  const choice=params.get('model') ?? get('model');
+  let active=['1','2','3'].includes(choice) ? choice : null;
+  let target=null, trigger=null;
+  root.classList.toggle('dark',(get('theme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark');
+  root.lang=['zh-Hant','en','ja'].includes(get('lang')) ? get('lang') : 'zh-Hant';
+  const tr=(zh,en,ja)=>root.lang==='en'?en:root.lang==='ja'?ja:zh;
+  const title=()=>tr('選擇機型','Choose a model','機種を選択');
+  const switchLabel=()=>tr('切換機型','Switch model','機種を変更');
+  const lockMessage=()=>tr('請先等候作業完成並中斷機器連線，再切換機型。','Finish the current operation and disconnect the machine before switching.','作業が完了し、接続を解除してから切り替えてください。');
+  const locked=()=>{
+    if(!active)return false;
+    const device=window.Cubiio2Device;
+    try {
+      const s=device.status();
+      return device.studioLocked() || s.connected || s.busy || s.usb || s.wifi || s.working;
+    }catch{return true}
+  };
+  function render(){
+    target=null;
+    id('st-confirm').hidden=true;
+    close.hidden=!active;
+    lang.hidden=!!active;
+    lang.textContent=root.lang==='en'?'繁中':'EN';
+    id('st-title').textContent=active?switchLabel():title();
+    close.setAttribute('aria-label',tr('關閉','Close','閉じる'));
+    id('st-cancel').textContent=tr('取消','Cancel','キャンセル');
+    buttons[2].querySelector('.st-desc').textContent=tr('標準・旋轉軸・直線軸','Standard · Rotary · Linear','標準・回転軸・直動軸');
+    for(const b of buttons)b.classList.remove('st-pending');
+    hint.textContent=locked()?lockMessage():tr('下次會自動開啟上次使用的機型。可從主畫面左上角切換。','Studio remembers your model. Switch from the top left of the device screen.','次回は前回の機種で開きます。ホーム画面左上で変更できます。');
+    if(trigger) trigger.title=trigger.ariaLabel=modelName(active)+' · '+switchLabel();
+  }
+  function go(model){
+    if(locked()){render();return}
+    const next=new URL(location.href);
+    next.search='?model='+model;
+    next.hash='';
+    if(!active){
+      dialog.close();
+      history.replaceState(null,'',next);
+      active=model;
+      boot();
+    }else location.replace(next.href);
+  }
+  for(const b of buttons){
+    const n=b.dataset.model;
+    if(n===active)b.setAttribute('aria-current','true');
+    b.onclick=()=>{
+      if(!active)return go(n);
+      if(n===active)return dialog.close();
+      render();
+      if(locked())return;
+      target=n;
+      b.classList.add('st-pending');
+      hint.textContent=tr('切換後會重新載入，未儲存的畫布內容將會遺失。','Switching reloads Studio. Unsaved canvas changes will be lost.','切り替えると再読み込みされ、未保存の編集内容は失われます。');
+      id('st-confirm').hidden=false;
+      id('st-switch').textContent=tr('切換至 ','Switch to ','切替先 ')+modelName(n);
+      id('st-cancel').focus();
+    };
+  }
+  id('st-cancel').onclick=()=>{render();buttons[Number(active)-1].focus()};
+  id('st-switch').onclick=()=>{if(target)go(target)};
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener('cancel',e=>{if(!active)e.preventDefault()});
+  lang.onclick=()=>{root.lang=root.lang==='en'?'zh-Hant':'en';save('lang',root.lang);render()};
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && isSecureContext) {
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+      .catch(err=>console.warn('Studio offline cache unavailable',err));
+  }
+  if(!active){
+    render();dialog.showModal();id('st-title').focus({preventScroll:true});
+    return;
+  }
+  // Cache only verified, requested models. No artwork or machine API is cached.
+  async function loadModel({file,sha}){
+    const url=new URL('./'+file+'?v='+sha,location.href);
+    const bucket='studio-models:'+new URL('./',location.href).href;
+    const cache=await window.caches?.open(bucket).catch(()=>null);
+    const hit=await cache?.match(url).catch(()=>null);
+    const response=hit||await fetch(url);
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    let raw=bytes;
+    if(bytes[0]===31&&bytes[1]===139){
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      raw=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const digest=await crypto.subtle.digest('SHA-256',raw);
+    const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    if(sha!==hex){
+      await cache?.delete(url).catch(()=>{});
+      throw Error('Model checksum mismatch');
+    }
+    if(!hit&&cache){
+      try{
+        await cache.put(url,new Response(bytes));
+        for(const req of await cache.keys()){
+          if(new URL(req.url).pathname===url.pathname&&req.url!==url.href)await cache.delete(req);
+        }
+      }catch(err){console.warn('Offline storage unavailable',err)}
+    }
+    return new TextDecoder().decode(raw).split('\0');
+  }
+  function mount(parent,source){
+    const t=document.createElement('template');
+    t.innerHTML=source;
+    const tree=document.importNode(t.content,true);
+    for(const old of tree.querySelectorAll('script')){
+      const s=document.createElement('script');
+      for(const attr of old.attributes)s.setAttribute(attr.name,attr.value);
+      s.textContent=old.textContent;
+      old.replaceWith(s);
+    }
+    parent.append(tree);
+  }
+  async function boot(){
+    const loading=id('st-loading');
+    loading.textContent=tr('正在載入 ','Loading ','読み込み中 ')+modelName(active)+'…';
+    loading.hidden=false;
+    let parts;
+    try{parts=await loadModel(models[Number(active)-1])}
+    catch(e){
+      console.error(e);
+      active=null;
+      loading.hidden=true;
+      render();
+      hint.textContent=(!window.DecompressionStream||!isSecureContext)
+        ?tr('請使用新版瀏覽器，透過 HTTPS 開啟 Studio。','Use a current browser over HTTPS.','最新のブラウザで HTTPS を使用してください。')
+        :tr('機型載入失敗，請連網後重試，或選擇開啟過的機型。','Connect to the internet and retry, or choose a previously opened model.','ネット接続を確認するか、以前に開いた機種を選択してください。');
+      dialog.showModal();
+      return;
+    }
+    for(const b of buttons)b.toggleAttribute('aria-current',b.dataset.model===active);
+    buttons[Number(active)-1].setAttribute('aria-current','true');
+    loading.remove();
+    root.classList.add('st-live');
+    mount(document.head,parts[0]);
+    mount(document.body,parts[1]);
+    const logo=id('app-logo');
+    trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.id='st-model';
+    trigger.setAttribute('aria-haspopup','dialog');
+    const name=document.createElement('span');
+    name.textContent='Cubiio';
+    if(active==='1')trigger.append(name);
+    else trigger.append(name,active);
+    logo.after(trigger);
+    trigger.onclick=()=>{render();dialog.showModal()};
+    document.addEventListener('cubiio2-language-change',render);
+    render();
+    if(window.Cubiio2Device?.studioLocked)save('model',active);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

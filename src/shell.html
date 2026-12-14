@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cubiio Studio">
+<meta name="application-version" content="__VERSION__">
+<title>Cubiio Studio</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<dialog id="studio" aria-labelledby="st-title">
+  <div class="st-bar">
+    <!--BRAND--><strong>Cubiio Studio</strong><small>v__VERSION__</small>
+    <button type="button" id="st-lang" aria-label="Language">EN</button>
+    <button type="button" id="st-close" hidden aria-label="關閉">×</button>
+  </div>
+  <h1 id="st-title" tabindex="-1">選擇機型</h1>
+  <div class="st-grid">
+    <button type="button" data-model="1">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="matrix(1 .49 -1 .49 108 24)">
+          <path class="st-fill" d="M0 0H100V100H0Z"/>
+          <path d="M50 -12V112M-12 50H112" stroke-dasharray="4 4"/>
+          <path d="M0 12V0H12 M88 0H100V12 M100 88V100H88 M12 100H0V88" stroke-width="3"/>
+          <circle cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="4" fill="currentColor"/>
+        </g>
+        <path d="M108 22V65" stroke-dasharray="3 4"/>
+      </svg>
+      <span class="st-model">Cubiio</span><span class="st-desc">100 × 100 mm</span>
+      <span class="st-link">Bluetooth LE</span>
+    </button>
+    <button type="button" data-model="2">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="matrix(1 .5 -1 .5 88 19)">
+          <rect class="st-fill" width="120" height="85.7" rx="2"/>
+          <path d="M0 0H120V86M127 0H134M127 86H134M130 0V86"/>
+          <rect class="st-fill" y="25.7" width="85.7" height="60" rx="1" stroke-width="2"/>
+          <path d="M0 56H86M43 26V86" stroke-dasharray="4 4"/>
+          <path d="M6 86H0V80" stroke-width="4"/>
+        </g>
+      </svg>
+      <span class="st-model">Cubiio 2</span><span class="st-desc">A4 / A3</span>
+      <span class="st-link">Wi-Fi · USB</span>
+    </button>
+    <button type="button" data-model="3">
+      <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
+        <g transform="rotate(-26 108 72)">
+          <path class="st-fill" d="M54 39H160A16 33 0 0 1 160 105H54A16 33 0 0 1 54 39Z"/>
+          <ellipse cx="54" cy="72" rx="16" ry="33" stroke-width="2"/>
+          <path d="M160 39A16 33 0 0 0 160 105M12 72H204" stroke-dasharray="4 4"/>
+          <path d="M108 116C140 116 140 28 108 28C99 28 94 34 91 41M88 32L91 42L101 38" stroke-width="2"/>
+          <path d="M95 108Q100 116 108 116M86 56Q82 75 89 94" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
+      <span class="st-model">Cubiio 3</span><span class="st-desc">標準・旋轉軸・直線軸</span>
+      <span class="st-link">Wi-Fi · USB</span>
+    </button>
+  </div>
+  <p id="st-hint" role="status"></p>
+  <div id="st-confirm" hidden>
+    <button id="st-cancel" type="button">取消</button><button id="st-switch" type="button"></button>
+  </div>
+</dialog>
+<noscript>請啟用 JavaScript 以使用 Cubiio Studio。</noscript>
+<!--NOTICES-->
+<p id="st-loading" role="status" hidden></p>
+<script>/*STUDIO*/</script>
+</body>
+</html>
