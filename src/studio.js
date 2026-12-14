@@ -48,7 +48,7 @@
     next.hash='';
     if(!active){
       dialog.close();
-      history.replaceState(null,'',next);
+      if(location.protocol!=='file:')history.replaceState(null,'',next);
       active=model;
       boot();
     }else location.replace(next.href);
@@ -74,43 +74,29 @@
   close.onclick=()=>dialog.close();
   dialog.addEventListener('cancel',e=>{if(!active)e.preventDefault()});
   lang.onclick=()=>{root.lang=root.lang==='en'?'zh-Hant':'en';save('lang',root.lang);render()};
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && isSecureContext) {
-    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
-      .catch(err=>console.warn('Studio offline cache unavailable',err));
+  // GitHub Pages installation extras. Local copies are fully self-contained.
+  if(location.hostname.endsWith('.github.io') && isSecureContext){
+    for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){
+      const link=document.createElement('link');
+      link.rel=rel;
+      link.href='./'+file;
+      document.head.append(link);
+    }
+    if('serviceWorker' in navigator)
+      navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+        .catch(err=>console.warn('Studio offline cache unavailable',err));
   }
   if(!active){
     render();dialog.showModal();id('st-title').focus({preventScroll:true});
     return;
   }
-  // Cache only verified, requested models. No artwork or machine API is cached.
-  async function loadModel({file,sha}){
-    const url=new URL('./'+file+'?v='+sha,location.href);
-    const bucket='studio-models:'+new URL('./',location.href).href;
-    const cache=await window.caches?.open(bucket).catch(()=>null);
-    const hit=await cache?.match(url).catch(()=>null);
-    const response=hit||await fetch(url);
-    if(!response.ok)throw Error('HTTP '+response.status);
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    let raw=bytes;
-    if(bytes[0]===31&&bytes[1]===139){
-      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      raw=new Uint8Array(await new Response(stream).arrayBuffer());
-    }
-    const digest=await crypto.subtle.digest('SHA-256',raw);
-    const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    if(sha!==hex){
-      await cache?.delete(url).catch(()=>{});
-      throw Error('Model checksum mismatch');
-    }
-    if(!hit&&cache){
-      try{
-        await cache.put(url,new Response(bytes));
-        for(const req of await cache.keys()){
-          if(new URL(req.url).pathname===url.pathname&&req.url!==url.href)await cache.delete(req);
-        }
-      }catch(err){console.warn('Offline storage unavailable',err)}
-    }
-    return new TextDecoder().decode(raw).split('\0');
+  // Base64 payloads are compiled into this file, never fetched. Decode the active one only.
+  async function loadModel(data){
+    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const parts=(await new Response(stream).text()).split('\0');
+    if(parts.length!==2)throw Error('Invalid Studio module');
+    return parts;
   }
   function mount(parent,source){
     const t=document.createElement('template');
@@ -135,9 +121,9 @@
       active=null;
       loading.hidden=true;
       render();
-      hint.textContent=(!window.DecompressionStream||!isSecureContext)
-        ?tr('請使用新版瀏覽器，透過 HTTPS 開啟 Studio。','Use a current browser over HTTPS.','最新のブラウザで HTTPS を使用してください。')
-        :tr('機型載入失敗，請連網後重試，或選擇開啟過的機型。','Connect to the internet and retry, or choose a previously opened model.','ネット接続を確認するか、以前に開いた機種を選択してください。');
+      hint.textContent=(!window.DecompressionStream)
+        ?tr('瀏覽器不支援解壓縮，請更新瀏覽器。','Update your browser to support decompression.','ブラウザを更新してください。')
+        :tr('無法讀取內嵌機型，請重新下載完整的 index.html。','Download the complete index.html again.','index.html を再ダウンロードしてください。');
       dialog.showModal();
       return;
     }

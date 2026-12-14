@@ -57,16 +57,12 @@ function adapt(html,n) {
 
 }
 const pages = await Promise.all(sources.map((s,i)=>input(i+1,s)));
-const models=await Promise.all(pages.map(async(p,i)=>{
+const models=pages.map((p,i)=>{
   const source=adapt(p,i+1);
   const bytes=gzipSync(source,{level:9});
   assert.equal(gunzipSync(bytes).toString(),source);
-  const sha=hash(source);
-  const file='model-'+(i+1)+'.gz';
-  await save(file,bytes);
-  console.log(file,bytes.length);
-  return {file,sha};
-}));
+  return bytes.toString('base64');
+});
 const logo=pages[1].match(/<svg id="app-logo"[\s\S]*?<\/svg>/)[0]
   .replace(/<svg .*?viewBox/,'<svg xmlns="http://www.w3.org/2000/svg" viewBox')
   .replace('class="app-logo-tile"','fill="#151a1c"').replace('class="app-logo-mark"','fill="white"');
@@ -75,6 +71,7 @@ new Script(ui);
 const readCss=await read('studio.css'), notices=await read('NOTICE.txt');
 const html=(await read('shell.html'))
   .replaceAll('__VERSION__',version)
+  .replace('__ICON__',encodeURIComponent(logo))
   .replace('/*STYLES*/',()=>readCss)
   .replace('<!--BRAND-->',()=>logo)
   .replace('/*STUDIO*/',()=>ui.replace('/*MODELS*/null',JSON.stringify(models)))
