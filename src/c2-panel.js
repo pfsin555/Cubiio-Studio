@@ -42,7 +42,7 @@ function installC2NetworkPanel(){
     's2-fw-label':['機台韌體檔案','Firmware on device','機器内のファームウェア'],
     's2-install':['開始更新韌體','Start firmware update','ファームウェアの更新を開始'],
     's2-original-title':['機台設定網頁','Machine setup page','機器の設定ページ'],
-    's2-original-help':['可開啟機台原本的設定頁，使用校正與其他更新功能。','Open the machine setup page for calibration and other update options.','機器の設定ページで校正やその他の更新機能を使用できます。'],
+    's2-original-help':['原廠設定頁將在新分頁開啟；完成後切回 Cubiio Studio 分頁即可。','The machine setup page opens in a new tab. Switch back to the Cubiio Studio tab when finished.','機器の設定ページは新しいタブで開きます。完了後、Cubiio Studio のタブに戻ってください。'],
     's2-original':['開啟機台設定網頁','Open machine setup','機器の設定ページを開く']
   };
   const phrase=(zh,en,ja)=>tr(zh,en,ja);

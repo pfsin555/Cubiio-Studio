@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.5';
+const version = '0.9.6';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const c2Controller=await read('c2-controller.js');
@@ -99,6 +99,13 @@ function adapt(html,n) {
   if(n===1) body=once(body,/<script id="cubiio-pwa-register">[\s\S]*?<\/script>/,'');
   if(n===3) body=once(body,/<span>WebApp<\/span><strong>v3\.0\.4<\/strong>/,'<span>Cubiio Studio</span><strong>v'+version+'</strong>');
   if(n===3) body=once(body,/navigator\.serviceWorker\.register\("\.\/sw\.js",\{scope:"\.\/"\}\)\.catch\(\(\)=>\{\}\);/,'');
+  if(n===3){
+    // Preserve the Studio page and its connection when the machine hosts setup.
+    body=once(body,/window\.location\.href=`http:\/\/\$\{st\.host\}\/setup`;/,
+      'window.open(`http://${st.host}/setup`,"_blank","noopener,noreferrer");');
+    body=once(body,/window\.location\.href=target;/,
+      'window.open(target,"_blank","noopener,noreferrer");');
+  }
   const {busy,usb,ble,wifi}=links[n-1];
   const hooks='studioState:()=>({busy:Boolean('+busy+'),usb:Boolean('+usb+'),ble:Boolean('+ble+'),wifi:Boolean('+wifi+')}),';
   const wifiClose=n===3?'studioCloseWifi:async()=>{if(wifi.link){setTransport("wifi");await disconnect()}},':'';

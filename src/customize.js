@@ -8,6 +8,11 @@ function customizeStudio(){
   const network=find('#maintenance-setup, [data-maintenance-flow="device-setup"]');
   const networkTitle=network?.querySelector('strong');
   if(networkTitle)networkTitle.removeAttribute('data-i18n');
+  let networkHint;
+  if(active==='3'&&networkTitle){
+    networkHint=document.createElement('small');
+    networkTitle.parentElement.append(networkHint);
+  }
   const title=id('maintenance-title');
   let firmware=id('maintenance-firmware-version'),label;
   if(!firmware){
@@ -42,6 +47,7 @@ function customizeStudio(){
   }
   const update=()=>{
     if(networkTitle)networkTitle.textContent=tr('網路與韌體','Network & firmware','ネットワークとファームウェア');
+    if(networkHint)networkHint.textContent=tr('Wi-Fi 連線時會另開機台設定分頁；完成後切回 Studio。','Over Wi-Fi, machine setup opens in a new tab; switch back to Studio when finished.','Wi-Fi 接続時、機器の設定は新しいタブで開きます。完了後 Studio に戻ってください。');
     if(label)label.textContent=tr('韌體版本','Firmware version','ファームウェアのバージョン');
     if(active!=='2'){
       const device=window.Cubiio2Device;
