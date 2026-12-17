@@ -1,4 +1,4 @@
-# Cubiio Studio v0.9.1
+# Cubiio Studio v0.9.2
 
 [開啟 Cubiio Studio](https://pfsin555.github.io/Cubiio-Studio/)
 
@@ -21,6 +21,8 @@
 ## 畫布與專案
 
 畫布上方提供新增、開啟及儲存。Cubiio 使用 `.c1pj`，Cubiio 2 使用 `.c2pj`，Cubiio 3 使用 `.c3pj`。各機型保留原本的加工輸出，僅 Cubiio 2 提供照片對位。瀏覽器自動草稿依機型與網站分開，清除網站資料或更換瀏覽器、主機時無法沿用，請先儲存專案檔。
+
+設定頁顯示已連線機台回傳的韌體版本。Cubiio 的韌體須在狀態回覆中提供版本欄位，否則顯示「—」。首代零點校正位於「設定 → 工程設定」。
 
 ## 自架主機
 

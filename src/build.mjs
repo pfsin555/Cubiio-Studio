@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.1';
+const version = '0.9.2';
 const projectManager = await read('projects.js');
+const customization=await read('customize.js');
 const japanese=JSON.parse(await read('ja.json'));
 const sources = JSON.parse(await read('sources.json'));
 const output = resolve('../docs');
@@ -45,6 +46,26 @@ async function input(n, spec) {
 function adapt(html,n) {
   // Only the selected template is instantiated. Leave device code and its worker intact.
   let [,head,body]=html.match(/<head>([\s\S]*?)<\/head>\s*<body>([\s\S]*)<\/body>/i);
+  const canonicalSource=pages[1].slice(pages[1].indexOf('const dictionary'),pages[1].indexOf('const bindings',pages[1].indexOf('const dictionary')));
+  const canonical=new Script(canonicalSource+';dictionary').runInNewContext();
+  const ownSource=html.slice(html.indexOf('const dictionary'),html.indexOf('const bindings',html.indexOf('const dictionary')));
+  const own=new Script(ownSource+';dictionary').runInNewContext();
+  canonical.guide=['使用指南','User guide','使用ガイド'];
+  canonical['機台設定']=['網路與韌體','Network & firmware','ネットワークとファームウェア'];
+  canonical['機台設置']=canonical['機台設定'];
+  canonical['Class4 安全碼']=['Class 4 安全密碼','Class 4 security code','クラス 4 安全コード'];
+  canonical.securityKey=canonical['Class4 安全碼'];
+  canonical['選取 SD 卡內檔案']=['選取 SD 卡檔案','Select SD card file','SD カードのファイルを選択'];
+  if(n===1){
+    body=once(body,/<section class="engineering-group">\s*<h3>\$\{text\("系統維護指令"[\s\S]*?<\/section>/,'');
+    body=body.replace('硬體感測器狀態（ATmega2560）','硬體感測器狀態').replace('Hardware telemetry (ATmega2560)','Hardware telemetry');
+    body=once(body,/(function engineeringStep\(\) \{[\s\S]*?<div class="maintenance-step engineering-step">)/,body.match(/(function engineeringStep\(\) \{[\s\S]*?<div class="maintenance-step engineering-step">)/)[1]+'<section class="engineering-group"><button type="button" class="action-button" data-action="studio-zero">\u0024{text("校正零點","Zero calibration")}</button></section>');
+    body=once(body,/switch \(action\) \{\s*case "zero-start":/,'switch (action) { case "studio-zero": studioZeroParent=true; openFlow("zero"); return; case "zero-start":');
+    body=once(body,/function closeFlow\(\) \{\s*const stopZero/,'let studioZeroParent=false; function closeFlow() { const returnEngineering=studioZeroParent&&state.flow==="zero"; studioZeroParent=false; const stopZero');
+    body=once(body,/if \(stopZero\) safeZeroStop\(\);/,'if (stopZero) safeZeroStop(); if(returnEngineering)openFlow("engineering");');
+    body=once(body,/return \{\s*temp,\s*limit,\s*stateBits,/,'return { firmware: kv.fw_version ?? kv.fw ?? kv.version ?? prev?.firmware ?? "", temp, limit, stateBits,');
+    body=body.replace(/<button class="maintenance-entry" type="button" data-maintenance-flow="zero">[\s\S]*?<\/button>/,'');
+  }
   head=head.replace(/<link\b[^>]*>|<title\b[^>]*>[^<]*<\/title>|<meta (?:charset|name="(?:application-version|viewport|apple-mobile-web-app-title|mobile-web-app-capable|apple-mobile-web-app-capable)")([^>]*)>/gi,'');
   if(n===1) body=once(body,/<script id="cubiio-pwa-register">[\s\S]*?<\/script>/,'');
   if(n===3) body=once(body,/<span>WebApp<\/span><strong>v3\.0\.4<\/strong>/,'<span>Cubiio Studio</span><strong>v'+version+'</strong>');
@@ -59,9 +80,17 @@ function adapt(html,n) {
       .replaceAll('297/210','300/210').replaceAll('297 × 210','300 × 210')
       .replaceAll('machine.width===297','machine.width===300').replaceAll('machine.height===297','machine.height===300');
     head=sizes(head);body=sizes(body);
+    body=once(body,/frame\.srcdoc=("(?:\\.|[^"\\])*");/,(()=>{
+      const found=body.match(/frame\.srcdoc=("(?:\\.|[^"\\])*");/);
+      const guide=JSON.parse(found[1]).replaceAll('機台設置','網路與韌體')
+        .replaceAll('Machine setup','Network & firmware').replaceAll('Machine Setup','Network & firmware')
+        .replaceAll('機器設定','ネットワークとファームウェア');
+      return 'frame.srcdoc='+JSON.stringify(guide).replaceAll('<','\\u003c')+';';
+    })());
   }else{
     // Extend the two bilingual dictionaries without changing firmware strings or error keys.
     const terms=Object.fromEntries(Object.entries(japanese).filter(([zh])=>html.includes(JSON.stringify(zh))));
+    for(const [key,value] of Object.entries(canonical))if(value[2]&&html.includes(JSON.stringify(key)))terms[value[0]]=value[2];
     head=once(head,/const isEnglish\s*=\s*\(\)\s*=>\s*\(forced\s*\|\|\s*document.documentElement.lang\)\s*===\s*"en";/,
       'const ja='+JSON.stringify(terms)+';const language=()=>forced||document.documentElement.lang;'+
       'const isEnglish=()=>language()==="en";const translate=a=>language()==="ja"?(ja[a[0]]??a[1]):a[isEnglish()?1:0];');
@@ -83,6 +112,12 @@ function adapt(html,n) {
     body=once(body,/<article class="guide-doc" data-guide-lang="en" hidden>/,guide+'<article class="guide-doc" data-guide-lang="en" hidden>')
       .replace('<strong>深淺色主題</strong>、<strong>語言切換</strong>與<strong>設定（齒輪圖示）</strong>','<strong>設定（齒輪圖示，可切換語言與明暗主題）</strong>')
       .replace('<strong>Theme</strong>, <strong>Language</strong>, and <strong>Settings (gear icon)</strong>','<strong>Settings (gear icon, including language and theme)</strong>');
+    body=body.replace(/(<section data-page="guide"[\s\S]*?<\/section>)/,section=>section
+      .replaceAll('機台設置','網路與韌體').replaceAll('機台設定','網路與韌體')
+      .replaceAll('Device Setup','Network &amp; firmware').replaceAll('Machine Setup','Network &amp; firmware')
+      .replaceAll('機器設定','ネットワークとファームウェア')
+      .replaceAll('包含校正零點、工程設定','包含工程設定（含校正零點）')
+      .replaceAll('ATmega2560 韌體更新','韌體更新'));
     if(n===3){
       const localize=s=>s.replaceAll('core.isEnglish()?out.enName:out.name','core.pair(out.name,out.enName)')
         .replaceAll('core.isEnglish()?preset.enName:preset.name','core.pair(preset.name,preset.enName)')
@@ -107,6 +142,11 @@ function adapt(html,n) {
     body=once(body,/restore\(from\.pop\(\)\);/,'restore(from.pop());studioDraftChanged();');
     body=once(body,/historyController\s*=\s*installProjectHistory\(\);/,'historyController=installProjectHistory();\n'+projectManager.replaceAll('__MODEL__',String(n))+'\n');
   }
+  const forcedKeys=['guide','機台設置','機台設定','Class4 安全碼','securityKey','選取 SD 卡內檔案'];
+  const common=Object.fromEntries(Object.entries(canonical).filter(([key,value])=>own[key]&&value.length>=2&&
+    (forcedKeys.includes(key)||(own[key][0]===value[0]&&own[key][1]!==value[1]))));
+  head=once(head,/const bindings\s*=\s*new Map(?:\(\))?;/,
+    'for(const [key,value] of Object.entries('+JSON.stringify(common)+')){if(dictionary[key]&&(dictionary[key][0]===value[0]||["guide","機台設置","機台設定","Class4 安全碼","securityKey","選取 SD 卡內檔案"].includes(key)))dictionary[key]=value;}const bindings=new Map;');
   // Shared appearance. Other settings, preview DBs and drafts keep their separate model keys.
   const prefs = s=>s.replaceAll('"cubiio'+n+'-lang"','"cubiio-studio-lang"')
                      .replaceAll('"cubiio'+n+'-theme"','"cubiio-studio-theme"');
@@ -128,7 +168,7 @@ const models=pages.map((p,i)=>{
 const logo=pages[1].match(/<svg id="app-logo"[\s\S]*?<\/svg>/)[0]
   .replace(/<svg .*?viewBox/,'<svg xmlns="http://www.w3.org/2000/svg" viewBox')
   .replace('class="app-logo-tile"','fill="#151a1c"').replace('class="app-logo-mark"','fill="white"');
-const ui=await read('studio.js');
+  const ui=(await read('studio.js')).replace('/*CUSTOMIZATION*/',customization);
 new Script(ui);
 const readCss=await read('studio.css'), notices=await read('NOTICE.txt');
 const html=(await read('shell.html'))

@@ -17,6 +17,7 @@
   root.classList.toggle('dark',(get('theme')|| (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark');
   root.lang=['zh-Hant','en','ja'].includes(get('lang')) ? get('lang') : 'zh-Hant';
   const tr=(zh,en,ja)=>root.lang==='en'?en:root.lang==='ja'?ja:zh;
+  /*CUSTOMIZATION*/
   const title=()=>tr('選擇機型','Choose a model','機種を選択');
   const switchLabel=()=>tr('切換機型','Switch model','機種を変更');
   const disconnect=id('st-disconnect'),prefs=id('st-prefs');
@@ -248,6 +249,7 @@
     menu.before(hidden);
     menu.prepend(prefs);
     alignWorkflow();
+    customizeStudio();
     trigger.onclick=()=>{
       render();dialog.showModal();
       clearInterval(timer);

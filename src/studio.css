@@ -145,3 +145,24 @@ html:not(.st-live) #studio::backdrop{background:transparent}
  .st-live .header-actions #c3-mode-readout svg{display:none}
  .st-live #c3-mode{font-size:11px}
 }
+.studio-firmware-version{max-width:800px;margin:0 auto 12px;color:var(--muted);font-size:14px}
+.studio-guide-visual{margin:28px 0 32px}
+.studio-guide-visual>p{color:var(--muted);margin:8px 0 18px}
+.studio-guide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.studio-guide-card,.studio-guide-figure{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.studio-guide-card-head{display:flex;align-items:center;gap:8px}
+.studio-guide-card-head strong{font-size:14px}
+.studio-guide-badge{background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none;border-radius:7px;width:28px;height:28px}
+.studio-guide-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.studio-guide-card p,.studio-guide-figure p{color:var(--muted);font-size:14px;line-height:1.55;margin:12px 0 0}
+.studio-guide-figure{margin:12px 0 0;display:flex;align-items:center;gap:18px}
+.studio-guide-toolbar{display:flex;gap:6px;flex-wrap:wrap}
+.studio-guide-toolbar span{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--border);border-radius:7px}
+.studio-guide-toolbar span:last-child{background:var(--primary);color:var(--primary-ink)}
+.studio-guide-toolbar svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.studio-guide-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.studio-guide-example{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface)}
+.studio-guide-example-art{height:110px;display:grid;place-items:center;background:var(--raised);border-radius:8px;margin-bottom:12px;color:var(--text)}
+.studio-guide-example-art svg{height:100%;max-width:100%}.studio-guide-example-art rect{fill:var(--surface);stroke:var(--border)}
+.studio-guide-example p{color:var(--muted);font-size:14px;margin:6px 0 0}
+@media(max-width:650px){.studio-guide-cards{grid-template-columns:1fr}.studio-guide-figure{align-items:flex-start;flex-direction:column}}
