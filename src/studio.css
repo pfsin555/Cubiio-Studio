@@ -165,4 +165,12 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 .studio-guide-example-art{height:110px;display:grid;place-items:center;background:var(--raised);border-radius:8px;margin-bottom:12px;color:var(--text)}
 .studio-guide-example-art svg{height:100%;max-width:100%}.studio-guide-example-art rect{fill:var(--surface);stroke:var(--border)}
 .studio-guide-example p{color:var(--muted);font-size:14px;margin:6px 0 0}
+.studio-guide-orientations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.studio-guide-orientation{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.studio-guide-orientation p{color:var(--muted);font-size:14px;line-height:1.5;margin:5px 0 0}
+.studio-guide-axis{width:84px;flex:none;color:var(--text)}
+.studio-guide-axis svg{width:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.studio-guide-axis[data-motor="x"] .axis-x,.studio-guide-axis[data-motor="y"] .axis-y{stroke:#1874b9;stroke-width:3}
+.studio-guide-axis text{fill:currentColor;stroke:none;font-size:10px;font-weight:700}
+@media(max-width:650px){.studio-guide-orientations{grid-template-columns:1fr}}
 @media(max-width:650px){.studio-guide-cards{grid-template-columns:1fr}.studio-guide-figure{align-items:flex-start;flex-direction:column}}

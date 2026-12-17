@@ -19,6 +19,27 @@ function customizeStudio(){
     row.append(label,document.createTextNode(' '),firmware);
     menu.before(row);
   }
+  // Read the machine's own VER response once per connection, without blocking
+  // connection setup or interrupting a running job or file transfer.
+  let c1Version='',c1Connection='',c1Epoch=0,c1Pending=false,c1NextAttempt=0;
+  function readC1Version(device,connected){
+    const link=device?.studioState?.();
+    const connection=connected?(link?.ble?'ble':link?.usb?'usb':''):'';
+    if(connection!==c1Connection){
+      c1Connection=connection;c1Version='';c1Epoch++;c1Pending=false;c1NextAttempt=0;
+    }
+    if(!connection||c1Version||c1Pending||link?.busy||device?.snapshot?.()?.work||Date.now()<c1NextAttempt)return;
+    const epoch=c1Epoch;c1Pending=true;c1NextAttempt=Date.now()+15000;
+    Promise.resolve().then(()=>device.request('VER',4000)).then(reply=>{
+      if(epoch!==c1Epoch||!device.status()?.connected)return;
+      const fields=Object.fromEntries(Object.entries(reply?.kv||{}).map(([k,v])=>[k.toLowerCase(),v]));
+      let value=fields.fw_version||fields.firmware_version||fields.firmware||fields.version||fields.fw||fields.ver||fields.v;
+      if(!value)value=(reply?.args||[]).find(v=>/^v?\d+(?:\.\d+)+(?:[-+._a-z0-9]*)?$/i.test(v));
+      if(value&&String(value).length<=80)c1Version=String(value);
+    }).catch(()=>{}).finally(()=>{
+      if(epoch===c1Epoch){c1Pending=false;update()}
+    });
+  }
   const update=()=>{
     if(networkTitle)networkTitle.textContent=tr('網路與韌體','Network & firmware','ネットワークとファームウェア');
     if(label)label.textContent=tr('韌體版本','Firmware version','ファームウェアのバージョン');
@@ -26,7 +47,8 @@ function customizeStudio(){
       const device=window.Cubiio2Device;
       const connected=device?.status?.()?.connected;
       const info=active==='3'?device?.verInfo?.():device?.snapshot?.();
-      let value=active==='3'?(info?.fw_version||info?.version):(info?.firmware);
+      if(active==='1')readC1Version(device,connected);
+      let value=active==='3'?(info?.fw_version||info?.version):(c1Version||info?.firmware);
       firmware.textContent=connected&&value?String(value):'—';
     }
   };
@@ -114,5 +136,52 @@ function customizeStudio(){
       card.append(drawing,title,description);grid.append(card);
     }
     const note=document.createElement('p');note.textContent=modes[5];section.append(grid,note);visual.after(section);
+    if(active==='3'){
+      const content={
+        'zh-Hant':{
+          title:'機身姿態與加工方向',
+          intro:'機器連線後會依姿態與配件切換工作範圍。圖中藍色箭頭表示馬達軸，請核對畫布模式，再預覽外框。',
+          cases:[
+            ['標準模式・向下','X、Y 均由振鏡控制。畫布以中心為原點。'],
+            ['旋轉軸 2a・向下','X 為振鏡方向，Y 為旋轉馬達方向。畫布 Y 軸對應工件圓周。'],
+            ['旋轉軸 2b・右斜側向','X 為旋轉馬達方向，Y 為振鏡方向。畫布 X 軸對應工件圓周。'],
+            ['直線軸・向下','X 為直線馬達方向，Y 為振鏡方向。直線軸僅支援向下水平加工，開始前須先歸零。']],
+          axes:'畫布座標示意',tip:'加工前確認工件固定、姿態及外框位置。姿態改變時請先重新確認加工方向。'
+        },
+        en:{
+          title:'Machine orientation and engraving direction',
+          intro:'The connected workspace follows the detected orientation and accessory. Blue arrows indicate motor-driven axes. Check the canvas mode and preview the frame.',
+          cases:[
+            ['Standard · down','Both X and Y use the galvos. The canvas origin is at the center.'],
+            ['Rotary 2a · down','X uses the galvo and Y the rotary motor. Canvas Y represents the circumference.'],
+            ['Rotary 2b · tilted right','X uses the rotary motor and Y the galvo. Canvas X represents the circumference.'],
+            ['Linear · down','X uses the linear motor and Y the galvo. Linear mode requires a horizontal, downward orientation and homing before starting.']],
+          axes:'Canvas axes',tip:'Secure the workpiece and verify the orientation and frame before starting. Recheck the direction after changing the machine orientation.'
+        },
+        ja:{
+          title:'機器の姿勢と加工方向',
+          intro:'接続後は姿勢とアクセサリーに応じて加工範囲が切り替わります。青い矢印はモーター軸です。キャンバスのモードと外枠を確認してください。',
+          cases:[
+            ['標準・下向き','X、Y はともにガルバノで制御します。キャンバスの原点は中央です。'],
+            ['回転軸 2a・下向き','X はガルバノ、Y は回転モーターです。キャンバスの Y 軸が円周に対応します。'],
+            ['回転軸 2b・右傾斜','X は回転モーター、Y はガルバノです。キャンバスの X 軸が円周に対応します。'],
+            ['直動軸・下向き','X は直動モーター、Y はガルバノです。水平な下向き姿勢のみ対応し、開始前に原点復帰が必要です。']],
+          axes:'キャンバス座標の模式図',tip:'材料を固定し、姿勢と外枠を確認してから加工してください。機器の姿勢を変えた後は加工方向を再確認してください。'
+        }
+      }[article.dataset.guideLang];
+      const orientation=document.createElement('section');orientation.className='studio-guide-visual';
+      const title=document.createElement('h2');title.textContent=content.title;
+      const intro=document.createElement('p');intro.textContent=content.intro;
+      const list=document.createElement('div');list.className='studio-guide-orientations';
+      for(const [index,[name,description]] of content.cases.entries()){
+        const card=document.createElement('div');card.className='studio-guide-orientation';
+        const diagram=document.createElement('div');diagram.className='studio-guide-axis';diagram.setAttribute('role','img');diagram.setAttribute('aria-label',content.axes);
+        const motor=index===1?'y':index>1?'x':'none';diagram.dataset.motor=motor;
+        diagram.innerHTML='<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="6" y="6" width="72" height="72" rx="6"/><path class="axis-x" d="M42 42H66M61 37l5 5-5 5"/><path class="axis-y" d="M42 42V18M37 23l5-5 5 5"/><circle cx="42" cy="42" r="2"/><text x="66" y="56">X</text><text x="29" y="16">Y</text></svg>';
+        const copy=document.createElement('div'),heading=document.createElement('strong'),p=document.createElement('p');
+        heading.textContent=name;p.textContent=description;copy.append(heading,p);card.append(diagram,copy);list.append(card);
+      }
+      const tip=document.createElement('p');tip.textContent=content.tip;orientation.append(title,intro,list,tip);section.after(orientation);
+    }
   }
 }

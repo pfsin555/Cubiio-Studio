@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.2';
+const version = '0.9.3';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const japanese=JSON.parse(await read('ja.json'));
@@ -64,6 +64,31 @@ function adapt(html,n) {
     body=once(body,/function closeFlow\(\) \{\s*const stopZero/,'let studioZeroParent=false; function closeFlow() { const returnEngineering=studioZeroParent&&state.flow==="zero"; studioZeroParent=false; const stopZero');
     body=once(body,/if \(stopZero\) safeZeroStop\(\);/,'if (stopZero) safeZeroStop(); if(returnEngineering)openFlow("engineering");');
     body=once(body,/return \{\s*temp,\s*limit,\s*stateBits,/,'return { firmware: kv.fw_version ?? kv.fw ?? kv.version ?? prev?.firmware ?? "", temp, limit, stateBits,');
+    // Keep security-code fields mounted during frequent machine status updates.
+    body=once(body,/if \(\(state.flow === "engineering" \|\| state.flow === "class4pin"\) && !state.busy\) \{\s*renderStepPreservingInputs\(\);/,
+      'if (state.flow === "class4pin" && !state.busy) { refreshClass4Controls(); } else if (state.flow === "engineering" && !state.busy) { renderStepPreservingInputs();');
+    body=once(body,/function renderStepPreservingInputs\(\) \{/,
+      `function refreshClass4Controls() {
+        const ready=deviceStatus().ble && !state.busy && !window.Cubiio2Device?.snapshot?.()?.work;
+        const area=byId("maintenance-step-body"),ack=byId("c2-mnt-c4-ack");
+        for(const el of area.querySelectorAll(".pin-input,#c2-mnt-c4-ack,[data-action='c4-reset']"))el.disabled=!ready;
+        const save=area.querySelector("[data-action='c4-change']");
+        if(save)save.disabled=!ready||!ack?.checked;
+      }
+      function renderStepPreservingInputs() {`);
+    body=once(body,/if \(typeof item.checked === "boolean"\) el.checked = item.checked;\s*}\s*}\s*document.addEventListener\("cubiio2-language-change"/,
+      'if (typeof item.checked === "boolean") el.checked = item.checked; } if(state.flow==="class4pin")refreshClass4Controls(); } document.addEventListener("cubiio2-language-change"');
+    body=once(body,/(<div class="maintenance-actions">\s*<button class="action-button primary" type="button" data-action="c4-change")/,
+      '<label class="bmp-check mt-2.5"><input id="c2-mnt-c4-ack" type="checkbox" ${ready ? "" : "disabled"}><span>${document.documentElement.lang==="ja"?"使用前にレーザー安全管理者マニュアルをよくお読みください":text("請詳細閱讀雷射安全官手冊再開始使用","Please carefully read the Laser Safety Officer (LSO) Manual before use")}</span></label>$1'.replace('$1',body.match(/(<div class="maintenance-actions">\s*<button class="action-button primary" type="button" data-action="c4-change")/)[1]));
+    body=once(body,/data-action="c4-change" \$\{ready \? "" : "disabled"\}/,'data-action="c4-change" disabled');
+    body=once(body,/if \(action === "c4-change"\) \{\s*oldPin =/,'if (action === "c4-change") { if(!byId("c2-mnt-c4-ack")?.checked){setStatus(()=>text("請先勾選雷射安全官手冊確認。","Please acknowledge the Laser Safety Officer Manual first."));return;} oldPin =');
+    body=once(body,/byId\("maintenance-step-body"\)\.addEventListener\("change", async event => \{/,
+      'byId("maintenance-step-body").addEventListener("change", async event => { if(event.target.id==="c2-mnt-c4-ack"){refreshClass4Controls();return;}');
+    body=body.replace(/async function class4PinAction\(action\) \{[\s\S]*?(?=\/\/ --- USB Firmware Update)/,part=>part
+      .replace('state.busy = true;\n          renderStepPreservingInputs();','let successful=false; state.busy = true;\n          renderStepPreservingInputs();')
+      .replace('await deviceCommand(`C4_SETPW ${oldPin} ${newPin}`, 15000);','await deviceCommand(`C4_SETPW ${oldPin} ${newPin}`, 15000); successful=true;')
+      .replace('await deviceCommand("C4_RESETPW", 15000);','await deviceCommand("C4_RESETPW", 15000); successful=true;')
+      .replace('state.busy = false;\n            renderStep();','state.busy = false;\n            if(successful)renderStep();else renderStepPreservingInputs();'));
     body=body.replace(/<button class="maintenance-entry" type="button" data-maintenance-flow="zero">[\s\S]*?<\/button>/,'');
   }
   head=head.replace(/<link\b[^>]*>|<title\b[^>]*>[^<]*<\/title>|<meta (?:charset|name="(?:application-version|viewport|apple-mobile-web-app-title|mobile-web-app-capable|apple-mobile-web-app-capable)")([^>]*)>/gi,'');
