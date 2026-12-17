@@ -1,4 +1,4 @@
-# Cubiio Studio v0.9.4
+# Cubiio Studio v0.9.5
 
 [開啟 Cubiio Studio](https://pfsin555.github.io/Cubiio-Studio/)
 

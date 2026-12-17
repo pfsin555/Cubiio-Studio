@@ -56,7 +56,7 @@ function customizeStudio(){
   document.addEventListener('cubiio2-language-change',update);
   setInterval(()=>{if(!title.closest('[data-page]')?.hidden)update()},1200);
   update();
-  if(active==='2')return;
+  if(active==='2'){installC2NetworkPanel();return}
   const guide=document.querySelector('[data-page="guide"]');
   const icons=['.workflow-source button[data-route="project"]','#c2-refresh-sd','#c2-start'];
   const fallback=['M4 4h16v16H4z M8 14l3-3 3 3 2-2 4 4','M4 12a8 8 0 1 0 2-5M4 4v5h5','M8 5v14l11-7z'];

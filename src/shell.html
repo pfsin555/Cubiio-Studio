@@ -51,12 +51,28 @@
     </button>
     <button type="button" data-model="3">
       <svg class="st-drawing" viewBox="0 0 216 144" aria-hidden="true">
-        <g transform="rotate(-26 108 72)">
-          <path class="st-fill" d="M54 39H160A16 33 0 0 1 160 105H54A16 33 0 0 1 54 39Z"/>
-          <ellipse cx="54" cy="72" rx="16" ry="33" stroke-width="2"/>
-          <path d="M160 39A16 33 0 0 0 160 105M12 72H204" stroke-dasharray="4 4"/>
-          <path d="M108 116C140 116 140 28 108 28C99 28 94 34 91 41M88 32L91 42L101 38" stroke-width="2"/>
-          <path d="M95 108Q100 116 108 116M86 56Q82 75 89 94" stroke-dasharray="4 4"/>
+        <!-- Standard, rotary and linear workspaces, in the same order as the label. -->
+        <g transform="translate(2 15)">
+          <rect class="st-fill" x="3" y="7" width="62" height="94" rx="9"/>
+          <path d="M13 83H55M17 83V65H51V83M25 65V57H43V65"/>
+          <rect x="23" y="34" width="22" height="21" rx="5"/>
+          <path d="M34 55V77M29 73L34 78L39 73" stroke-dasharray="3 3"/>
+          <path d="M13 91H55" stroke-width="2"/>
+        </g>
+        <g transform="translate(74 15)">
+          <rect class="st-fill" x="3" y="7" width="62" height="94" rx="9"/>
+          <rect x="23" y="21" width="22" height="21" rx="5"/>
+          <path d="M34 42V56M29 52L34 57L39 52" stroke-dasharray="3 3"/>
+          <path d="M15 69H51M15 82H51M15 69C9 69 9 82 15 82M51 69C57 69 57 82 51 82"/>
+          <ellipse cx="15" cy="75.5" rx="4" ry="6.5"/>
+          <path d="M18 91C30 97 43 96 51 89M47 87L52 89L49 94"/>
+        </g>
+        <g transform="translate(146 15)">
+          <rect class="st-fill" x="3" y="7" width="62" height="94" rx="9"/>
+          <path d="M11 82H57M11 90H57M14 78V94M54 78V94" stroke-width="2"/>
+          <rect x="21" y="61" width="26" height="19" rx="3"/>
+          <rect x="23" y="34" width="22" height="21" rx="5"/>
+          <path d="M34 55V61M16 50H10M10 50L14 46M10 50L14 54M52 50H58M58 50L54 46M58 50L54 54"/>
         </g>
       </svg>
       <span class="st-model">Cubiio 3</span><span class="st-desc">標準・旋轉軸・直線軸</span>

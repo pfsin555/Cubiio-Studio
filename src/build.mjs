@@ -8,10 +8,14 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.4';
+const version = '0.9.5';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
-const japanese=JSON.parse(await read('ja.json'));
+const c2Controller=await read('c2-controller.js');
+const c2Firmware=await read('c2-fw-prepare.js');
+const c2Panel=await read('c2-panel.js');
+const japanese={...JSON.parse(await read('ja.json')),...JSON.parse(await read('ja-settings.json'))};
+const dynamicJapanese=JSON.parse(await read('ja-dynamic.json'));
 const sources = JSON.parse(await read('sources.json'));
 const output = resolve('../docs');
 await mkdir(output, {recursive:true});
@@ -105,6 +109,11 @@ function adapt(html,n) {
       .replaceAll('297/210','300/210').replaceAll('297 × 210','300 × 210')
       .replaceAll('machine.width===297','machine.width===300').replaceAll('machine.height===297','machine.height===300');
     head=sizes(head);body=sizes(body);
+    body=once(body,/if\(!safeSdName\(name\)&&!\/\^\\\/sys2\\\/preview\\\/\[0-9a-f\]\{8\}/,
+      'if(!safeSdName(name)&&!(destination==="/_fw/"+name&&/^Cubiio2_[A-Za-z0-9_.-]+\\.bin$/i.test(name)&&encoder.encode(name).length<=64)&&!/^\\/sys2\\/preview\\/[0-9a-f]{8}');
+    head+='<script>'+c2Firmware+'<\/script>';
+    body=once(body,/window\.Cubiio2Device=\{/,
+      c2Controller+'\nwindow.Cubiio2Device={studioNetworkScan,studioNetworkJoin,studioFirmwareUpload,studioFirmwareInstall,');
     body=once(body,/frame\.srcdoc=("(?:\\.|[^"\\])*");/,(()=>{
       const found=body.match(/frame\.srcdoc=("(?:\\.|[^"\\])*");/);
       const guide=JSON.parse(found[1]).replaceAll('機台設置','網路與韌體')
@@ -114,7 +123,7 @@ function adapt(html,n) {
     })());
   }else{
     // Extend the two bilingual dictionaries without changing firmware strings or error keys.
-    const terms=Object.fromEntries(Object.entries(japanese).filter(([zh])=>html.includes(JSON.stringify(zh))));
+    const terms=Object.fromEntries(Object.entries(japanese).filter(([zh])=>(html+head+body).includes(JSON.stringify(zh))));
     for(const [key,value] of Object.entries(canonical))if(value[2]&&html.includes(JSON.stringify(key)))terms[value[0]]=value[2];
     head=once(head,/const isEnglish\s*=\s*\(\)\s*=>\s*\(forced\s*\|\|\s*document.documentElement.lang\)\s*===\s*"en";/,
       'const ja='+JSON.stringify(terms)+';const language=()=>forced||document.documentElement.lang;'+
@@ -152,7 +161,17 @@ function adapt(html,n) {
         .replace('axes?(core.isEnglish()?', 'axes?(document.documentElement.lang==="ja"?(down?"（X ガルバノ／Y モーター）":"（X モーター／Y ガルバノ）"):core.isEnglish()?')
         .replace('const linearLabel=core.isEnglish()?', 'const linearLabel=document.documentElement.lang==="ja"?"直動軸・下向きのみ（X モーター／Y ガルバノ）":core.isEnglish()?');
       head=localize(head);body=localize(body);
+      body=body.replaceAll('<span>Scale X</span>','<span>${document.documentElement.lang==="ja"?"倍率 X":"Scale X"}</span>')
+        .replaceAll('<span>Scale Y</span>','<span>${document.documentElement.lang==="ja"?"倍率 Y":"Scale Y"}</span>')
+        .replaceAll('title="X offset (mm)"','title="${document.documentElement.lang===\'ja\'?\'X オフセット (mm)\':\'X offset (mm)\'}"')
+        .replaceAll('title="Y offset (mm)"','title="${document.documentElement.lang===\'ja\'?\'Y オフセット (mm)\':\'Y offset (mm)\'}"')
+        .replaceAll('aria-label="X offset"','aria-label="${document.documentElement.lang===\'ja\'?\'X オフセット\':\'X offset\'}"')
+        .replaceAll('aria-label="Y offset"','aria-label="${document.documentElement.lang===\'ja\'?\'Y オフセット\':\'Y offset\'}"');
     }
+    body=body.replace(/\b(?:text|pair)\(\s*`([^`]+)`\s*,\s*`([^`]+)`\s*\)/g,(original,zh)=>{
+      const ja=dynamicJapanese[zh];
+      return ja?'(document.documentElement.lang==="ja"?`'+ja+'`:'+original+')':original;
+    });
     const toolbar=pages[1].match(/<button id="project-new"[\s\S]*?(?=<button id="photo-open")/)[0]
       .replace(/ data-i18n-[\w-]+="[^"]+"/g,'');
     body=once(body,/<div class="project-top-actions">/,'<div class="project-top-actions">'+toolbar+
@@ -193,7 +212,7 @@ const models=pages.map((p,i)=>{
 const logo=pages[1].match(/<svg id="app-logo"[\s\S]*?<\/svg>/)[0]
   .replace(/<svg .*?viewBox/,'<svg xmlns="http://www.w3.org/2000/svg" viewBox')
   .replace('class="app-logo-tile"','fill="#151a1c"').replace('class="app-logo-mark"','fill="white"');
-  const ui=(await read('studio.js')).replace('/*CUSTOMIZATION*/',customization);
+  const ui=(await read('studio.js')).replace('/*CUSTOMIZATION*/',customization+'\n'+c2Panel);
 new Script(ui);
 const readCss=await read('studio.css'), notices=await read('NOTICE.txt');
 const html=(await read('shell.html'))

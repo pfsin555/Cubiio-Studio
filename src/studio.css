@@ -56,6 +56,7 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 }
 @media(max-width:540px){.header-leading #app-logo{display:none!important}#st-model{font-size:12px;gap:3px}}
 @media(max-width:370px){#studio .st-bar{font-size:16px;gap:6px}#studio .st-bar svg{width:25px;height:25px}#studio [data-model]{grid-template-columns:20% 1fr;gap:0 8px;padding:9px}#studio .st-desc{font-size:12px}}
+@media(max-width:760px){#studio [data-model="3"]{grid-template-columns:36% 1fr}}
 @media(max-width:370px){
   .st-live .app-header #c2-connect{min-width:55px;max-width:68px;width:68px}
 }
@@ -146,6 +147,15 @@ html:not(.st-live) #studio::backdrop{background:transparent}
  .st-live #c3-mode{font-size:11px}
 }
 .studio-firmware-version{max-width:800px;margin:0 auto 12px;color:var(--muted);font-size:14px}
+.studio-c2-setup{max-width:800px;margin:0 auto}
+.studio-c2-content{background:var(--raised);padding:20px;display:grid;gap:18px}
+.studio-c2-group{padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:0}
+.studio-c2-group h3{font-size:16px;font-weight:600;margin:0 0 8px}
+.studio-c2-group .field-label{display:block;margin-top:12px}
+.studio-c2-group .button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.studio-c2-group .field-help{margin:8px 0}
+.studio-c2-group progress{width:100%;margin-top:10px}
+.studio-c2-group a.action-button{display:inline-flex;text-decoration:none}
 .studio-guide-visual{margin:28px 0 32px}
 .studio-guide-power{margin:18px 0 0;padding:12px 16px;background:var(--raised);border-radius:8px;line-height:1.6}
 .studio-guide-visual>p{color:var(--muted);margin:8px 0 18px}
