@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.3';
+const version = '0.9.4';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const japanese=JSON.parse(await read('ja.json'));

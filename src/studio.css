@@ -147,6 +147,7 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 }
 .studio-firmware-version{max-width:800px;margin:0 auto 12px;color:var(--muted);font-size:14px}
 .studio-guide-visual{margin:28px 0 32px}
+.studio-guide-power{margin:18px 0 0;padding:12px 16px;background:var(--raised);border-radius:8px;line-height:1.6}
 .studio-guide-visual>p{color:var(--muted);margin:8px 0 18px}
 .studio-guide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .studio-guide-card,.studio-guide-figure{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}

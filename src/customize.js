@@ -116,6 +116,13 @@ function customizeStudio(){
     caption.append(strong,p);fig.append(symbols,caption);
     visual.append(h,intro,cards,fig);
     const notice=article.querySelector('.guide-callout');if(notice)notice.after(visual);else article.prepend(visual);
+    if(active==='1'){
+      const power=document.createElement('p');power.className='studio-guide-power';
+      power.textContent=({'zh-Hant':'開機：連接電源後，長按機台按鈕開機，再連線 Cubiio。',
+        en:'Power on: Connect the power supply, then press and hold the button on Cubiio to turn it on before connecting.',
+        ja:'電源オン：電源を接続し、本体のボタンを長押しして起動してから接続します。'})[article.dataset.guideLang];
+      visual.before(power);
+    }
     const modes={
       'zh-Hant':['加工方式示意','點陣雕刻','以黑白點的疏密表現圖像深淺。','向量路徑','依路徑雕刻線條，也可依參數進行切割。','圖示為效果示意，實際結果會因材料與參數而異。'],
       en:['Machining examples','Bitmap engraving','Black dots represent image tones.','Vector paths','Follow paths to engrave lines or cut with suitable settings.','Illustrations show examples. Results depend on the material and settings.'],
