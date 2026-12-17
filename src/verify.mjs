@@ -26,8 +26,35 @@ for(const [i,data] of specs.entries()){
   assert.equal(parts.join('\0'),gunzipSync(Buffer.from(data,'base64')).toString());
   const [head,body]=parts;
   assert(!head.includes('rel="manifest"'));
-  assert(body.includes('studioLocked:'));
+  assert(body.includes('studioState:'));
   assert(!body.includes('serviceWorker.register'));
+  assert((head+body).includes('"ja"'));
+  if(i===1){
+    for(const m of ['width:300,height:210','width:420,height:300',
+      'width:300,bedWidth:300,bedHeight:230,height:210','width:420,bedWidth:420,bedHeight:310,height:300'])
+      assert(head.includes(m),m);
+    assert(!/width:297|height:297|297\/210|297 × 210/.test(head+body));
+    const at=head.indexOf('root.C2UploadValidation=');
+    const check=head.slice(head.lastIndexOf('(function(root)',at),head.indexOf('globalThis:window);',at)+19);
+    const root={C2Gcode:{analyze:async()=>({})}};
+    new Function('window',check)(root);
+    const {bounds,validate}=root.C2UploadValidation;
+    for(const machine of [{width:300,height:210},{width:420,height:300}]){
+      await assert.rejects(validate([],'x.invalid',machine),/UPLOAD_FILE_TYPE/);
+      for(const pitch of [4,8,16]){
+        const bitmap={width:machine.width*80/pitch,height:machine.height*80/pitch};
+        bounds(bitmap,machine,{x:0,y:0,pitch});
+        for(const [x,y] of [[0.01,0],[0,0.01],[-0.01,0],[0,-0.01]])
+          assert.throws(()=>bounds(bitmap,machine,{x,y,pitch}),/UPLOAD_BMP_BOUNDS/);
+      }
+    }
+    for(const [width,height] of [[297,210],[420,297],[210,300],[300,220]])
+      await assert.rejects(validate([],'x.invalid',{width,height}),/UPLOAD_MACHINE_UNKNOWN/);
+  }else{
+    assert(body.includes('id="project-file-picker" accept=".c'+(i+1)+'pj"'));
+    assert(!body.includes('id="photo-open"'));
+    assert(body.includes('studioDraftChanged()'));
+  }
   for(const route of ['device','project','guide','maintenance'])assert(body.includes('data-page="'+route+'"'));
   for(const m of (head+body).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Script(m[1]);
   console.log(manifest.shortcuts[i].name,'OK');

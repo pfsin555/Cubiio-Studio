@@ -1,13 +1,13 @@
-# Cubiio Studio v0.9.0
+# Cubiio Studio v0.9.1
 
 [開啟 Cubiio Studio](https://pfsin555.github.io/Cubiio-Studio/)
 
-首次開啟時選擇機型。下次從主網址進入時會沿用上次的選擇。裝置頁左上角可切換機型。切換前請先儲存作品、完成目前作業並中斷連線。切換時會重新載入工作區。
+首次使用請先確認語言與外觀，再點選機型。下次開啟主網址時會沿用上次的選擇。可從右上角的「設定」切換繁體中文、English、日本語及深淺色。從左上角的機型名稱可切換機型，或單獨中斷連線。未連線時點選其他機型即切換，已連線時需確認斷線。機台忙碌或檔案傳輸中請先等候操作完成。切換會重新載入工作區，重要作品請先另存。
 
 | 機型 | 連線 | 工作區 |
 | --- | --- | --- |
-| [Cubiio](https://pfsin555.github.io/Cubiio-Studio/?model=1) | 藍牙 BLE，USB 用於韌體更新 | 100 × 100 mm，中心原點 |
-| [Cubiio 2](https://pfsin555.github.io/Cubiio-Studio/?model=2) | Wi-Fi、USB | A4、A3 |
+| [Cubiio](https://pfsin555.github.io/Cubiio-Studio/?model=1) | 藍牙 BLE，USB 傳檔及韌體更新 | 100 × 100 mm，中心原點 |
+| [Cubiio 2](https://pfsin555.github.io/Cubiio-Studio/?model=2) | Wi-Fi、USB | A4 300 × 210 mm、A3 420 × 300 mm |
 | [Cubiio 3](https://pfsin555.github.io/Cubiio-Studio/?model=3) | Wi-Fi、USB | 標準、旋轉軸、直線軸 |
 
 ## 使用與離線操作
@@ -15,8 +15,16 @@
 - 建議用新版桌面 Chrome 或 Edge，並允許需要的裝置或區域網路權限。能否連線取決於瀏覽器、作業系統及機台韌體。裝置仍需由使用者選擇並連線。
 - [下載單檔 index.html](https://github.com/pfsin555/Cubiio-Studio/blob/main/docs/index.html) 後可直接用新版瀏覽器開啟。三個機型都已內嵌，離線時也能第一次開啟任一機型。實機連線依瀏覽器的權限和裝置環境而定，建議從 HTTPS 網站操作。
 - GitHub Pages 版另提供安裝圖示和離線快取。透過瀏覽器安裝 Studio 後可從桌面開啟。
-- 共用明暗和語言偏好。日文僅適用於支援的機型。機型專屬的加工設定、座標、檔案與連線程式分開處理。同一個分頁只啟動一套控制程式。畫布內容不會自動跨機型轉換。
+- 三款機型共用明暗和語言偏好。機型專屬的加工設定、座標、檔案與連線程式分開處理。同一個分頁只啟動一套控制程式。畫布內容不會自動跨機型轉換。
 - 這個專案只部署 WebApp。更新 Studio 不會更新機台韌體。各機型的韌體和更新說明請參考 [cubiio1R](https://github.com/pfsin555/cubiio1R)、[cubiio2R](https://github.com/pfsin555/cubiio2R)、[cubiio3R](https://github.com/pfsin555/cubiio3R)。
+
+## 畫布與專案
+
+畫布上方提供新增、開啟及儲存。Cubiio 使用 `.c1pj`，Cubiio 2 使用 `.c2pj`，Cubiio 3 使用 `.c3pj`。各機型保留原本的加工輸出，僅 Cubiio 2 提供照片對位。瀏覽器自動草稿依機型與網站分開，清除網站資料或更換瀏覽器、主機時無法沿用，請先儲存專案檔。
+
+## 自架主機
+
+只需提供 `docs/index.html` 即可開啟編輯器。安裝圖示及離線快取目前只在 GitHub Pages 啟用。建議公開網站使用 HTTPS。iPhone Safari 無法直接透過 Web Bluetooth 或 Web Serial 連線。Cubiio 2 和 Cubiio 3 的 Wi-Fi 控制需另測區域網路權限、跨來源存取及 HTTP / WebSocket 限制。若使用獨立 HTTP 主機，應先區分機台內建網頁和一般主機，避免自動連線到網站主機。
 
 ## 維護與部署
 
@@ -31,6 +39,6 @@ node src/verify.mjs
 
 `src/sources.json` 固定三份上游 HTML 的 commit、Git blob 與版本。建置時下載並驗證原檔，將頁首和機型操作介面整合，再輸出至 `docs/`。離線建置可先把原始 HTML 放在 `input/1.html`、`input/2.html` 與 `input/3.html`，再使用 `node src/build.mjs --local`。
 
-更新時一併檢查 `src/build.mjs` 的整合點、Studio 版本及授權聲明，重新建置及測試後提交 `src/` 與 `docs/`。快取以內容雜湊區分。測試涵蓋單檔依賴檢查、三個內嵌模組解壓、截斷檔案拒絕和原始腳本語法。實機連線與加工需另行驗證。
+更新時一併檢查 `src/build.mjs` 的整合點、Studio 版本及授權聲明，重新建置及測試後提交 `src/` 與 `docs/`。快取以內容雜湊區分。測試涵蓋單檔依賴檢查、三個內嵌模組解壓、截斷檔案拒絕、原始腳本語法、加工尺寸邊界與各機型專案控制項。實機連線與加工需另行驗證。
 
 原始授權見 [NOTICE](src/NOTICE.txt)。各機型內嵌的第三方授權聲明保留於對應模組。

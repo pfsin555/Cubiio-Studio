@@ -9,14 +9,17 @@
 <meta name="application-version" content="__VERSION__">
 <title>Cubiio Studio</title>
 <link rel="icon" href="data:image/svg+xml,__ICON__" type="image/svg+xml">
-<style>/*STYLES*/</style>
+<style id="studio-style">/*STYLES*/</style>
 </head>
 <body>
 <dialog id="studio" aria-labelledby="st-title">
   <div class="st-bar">
     <!--BRAND--><strong>Cubiio Studio</strong><small>v__VERSION__</small>
-    <button type="button" id="st-lang" aria-label="Language">EN</button>
     <button type="button" id="st-close" hidden aria-label="關閉">×</button>
+  </div>
+  <div id="st-prefs" class="st-prefs">
+    <label><span id="st-language-label">語言</span><select id="st-language"><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select></label>
+    <label><span id="st-theme-label">外觀</span><select id="st-theme"><option value="light">淺色</option><option value="dark">深色</option></select></label>
   </div>
   <h1 id="st-title" tabindex="-1">選擇機型</h1>
   <div class="st-grid">
@@ -61,6 +64,7 @@
     </button>
   </div>
   <p id="st-hint" role="status"></p>
+  <button id="st-disconnect" type="button" hidden>中斷連線</button>
   <div id="st-confirm" hidden>
     <button id="st-cancel" type="button">取消</button><button id="st-switch" type="button"></button>
   </div>
