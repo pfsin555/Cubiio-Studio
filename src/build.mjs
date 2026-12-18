@@ -21,6 +21,7 @@ const output = resolve('../docs');
 await mkdir(output, {recursive:true});
 await mkdir(resolve(output, 'home'), {recursive:true});
 await writeFile(resolve(output, 'home/index.html'), await read('home/index.html'));
+await writeFile(resolve(output, 'home/firmware-list.php'), await read('home/firmware-list.php'));
 const hash = (bytes, alg='sha256') => createHash(alg).update(bytes).digest('hex');
 const save = (name, data) => writeFile(resolve(output, name), data);
 const links = [

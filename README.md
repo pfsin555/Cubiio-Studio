@@ -49,4 +49,4 @@ node src/verify.mjs
 
 ## HTTP 首頁
 
-`src/home/index.html` 是獨立的入口頁；建置後產生 `docs/home/index.html`。可將它放在 HTTP 網站的 `/home/index.html`，使用既有的 `/test/index.html` 開啟 Studio，韌體則分別放在網站根目錄 `/FW/cubiio1/`、`/FW/cubiio2/`、`/FW/cubiio3/`。首頁會讀取同來源目錄索引並列出 `.bin`、`.hex`、`.uf2` 與 `.zip` 檔案。HTTP 主機必須允許這些目錄列出檔案（例如 Apache `Options +Indexes`）；FTP 上傳到資料夾不等於 HTTP 有開啟目錄列表。若 Studio 的位置不同，修改首頁 `<meta name="studio-url" content="/test/index.html">`。本機或 GitHub Pages 的 Studio 頁面與檔案維持原有位置。
+將 `src/home/index.html` 重新命名為 `home.html`，並與 `src/home/firmware-list.php` 放在 FTP 主目錄，與 Studio 的 `index.html`、`FW` 資料夾同一層。韌體分別放在 `FW/cubiio1/`、`FW/cubiio2/`、`FW/cubiio3/`，首頁會使用 `firmware-list.php` 自動讀取 `.bin`、`.hex`、`.uf2`、`.zip` 檔案；需要 HTTP 主機支援 PHP。PHP 不可用時會嘗試 HTTP 目錄列表（主機需允許列表）。相對路徑適用於 FTP 主目錄映射到網站子路徑的情況，例如 `/test/home.html`。若 Studio 位置不同，可修改首頁 `<meta name="studio-url" content="./index.html">`。`docs/home/` 為建置輸出。不要以 FTP 目錄是否存在推斷 HTTP 一定可瀏覽。
