@@ -46,3 +46,7 @@ node src/verify.mjs
 原始授權見 [NOTICE](src/NOTICE.txt)。各機型內嵌的第三方授權聲明保留於對應模組。
 
 自架網站可將 `docs/index.html`、`manifest.webmanifest`、`icon.svg`、`icon-192.png`、`icon-512.png` 與 `sw.js` 放在同一目錄。iPhone Safari 可使用「加入主畫面」；一般 HTTP 網域無法註冊 service worker，因此沒有離線快取。單獨的 `index.html` 仍可運作。
+
+## HTTP 首頁
+
+`src/home/index.html` 是獨立的入口頁；建置後產生 `docs/home/index.html`。可將它放在 HTTP 網站的 `/home/index.html`，使用既有的 `/test/index.html` 開啟 Studio，韌體則分別放在網站根目錄 `/FW/cubiio1/`、`/FW/cubiio2/`、`/FW/cubiio3/`。首頁會讀取同來源目錄索引並列出 `.bin`、`.hex`、`.uf2` 與 `.zip` 檔案。HTTP 主機必須允許這些目錄列出檔案（例如 Apache `Options +Indexes`）；FTP 上傳到資料夾不等於 HTTP 有開啟目錄列表。若 Studio 的位置不同，修改首頁 `<meta name="studio-url" content="/test/index.html">`。本機或 GitHub Pages 的 Studio 頁面與檔案維持原有位置。
