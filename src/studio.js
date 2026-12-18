@@ -47,7 +47,6 @@
     id('st-title').textContent=active?switchLabel():title();
     close.setAttribute('aria-label',tr('關閉','Close','閉じる'));
     cancel.textContent=tr('取消','Cancel','キャンセル');
-    buttons[2].querySelector('.st-desc').textContent=tr('標準・旋轉軸・直線軸','Standard · Rotary · Linear','標準・回転軸・直動軸');
     const s=state();
     last=JSON.stringify(s);
     for(const b of buttons){
@@ -254,7 +253,11 @@
     menu.prepend(prefs);
     alignWorkflow();
     customizeStudio();
+    id('c2-connection-dialog')?.addEventListener('close',()=>{
+      if(active!=='1'&&!id('c2-connection-dialog')?.open)window.Cubiio2Device?.cancelStudioSearch?.();
+    });
     trigger.onclick=()=>{
+      window.Cubiio2Device?.cancelStudioSearch?.();
       render();dialog.showModal();
       clearInterval(timer);
       timer=setInterval(()=>{if(!pending&&last!==JSON.stringify(state()))render()},400);

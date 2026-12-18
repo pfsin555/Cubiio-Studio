@@ -13,7 +13,13 @@ assert.equal(specs.length,3);
 assert(!html.includes('Cubiio 1'));
 assert(!html.includes('fetch('));
 assert(!/<(?:script|link|img)\b[^>]*\b(?:src|href)="(?!data:)/i.test(html));
-assert.equal(html.match(/class="st-model">([^<]+)/g).length,3);
+const home=await readFile('home/index.html','utf8');
+for(const page of [home,html]){
+  assert.deepEqual([...page.matchAll(/class="product-logo"[^>]+aria-label="([^"]+)"/g)].map(m=>m[1]),['Cubiio','Cubiio 2','Cubiio 3']);
+}
+assert(home.includes('name="color-scheme" content="dark"'));
+assert(!/class="st-(desc|link)"|data-model="3"\]\{grid-template-columns/.test(html));
+assert(html.includes('cancelStudioSearch?.()'));
 const worker=await readFile('sw.js','utf8');
 new Script(worker);
 const manifest=JSON.parse(await readFile('manifest.webmanifest','utf8'));

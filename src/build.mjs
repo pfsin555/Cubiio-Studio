@@ -1,3 +1,4 @@
+import {cancellableDiscovery} from './discovery.mjs';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -8,7 +9,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.9';
+const version = '0.9.10';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const c2Controller=await read('c2-controller.js');
@@ -207,6 +208,7 @@ function adapt(html,n) {
   head=prefs(head); body=prefs(body);
   if(n===2) body=body.replaceAll('"cubiio2-canvas-draft"','"cubiio-studio-2-canvas-draft"');
   assert(!/serviceWorker\.register|<script[^>]*\bsrc=/.test(head+body));
+  body=cancellableDiscovery(body,n);
   for (const m of (head+body).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)) new Script(m[1]);
   assert(!(head+body).includes('\0'));
   return head+'\0'+body;
