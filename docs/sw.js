@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='cubiio-studio:'+scope+':';
-const current=prefix+'0.9.10-0d21b41836506cbd45bf';
+const current=prefix+'0.9.11-6b608f1f10db566a279b';
 const assets=['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(current);

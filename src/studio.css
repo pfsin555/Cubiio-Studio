@@ -16,8 +16,8 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 #studio .st-bar button,#st-confirm button{min-width:40px;min-height:36px;padding:5px 10px;font-size:14px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 #studio #st-close{font-size:24px;line-height:1}
 #studio h1{outline:none;font-size:22px;line-height:1.4;margin:32px 0 16px;font-weight:600}
-#studio .product-logo{display:block;width:100%;max-width:158px;height:auto;justify-self:center;color:#000;background:#fff;border-radius:4px}
-.dark #studio .product-logo{color:#fff;background:#000}
+#studio .product-logo{display:block;width:100%;max-width:158px;height:auto;justify-self:center;color:#000;background:transparent}
+.dark #studio .product-logo{color:#fff;background:transparent}
 @media(max-width:760px){#studio .product-logo{justify-self:start;max-width:150px}}
 #studio .st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #studio [data-model]{border:1px solid var(--line);border-radius:10px;display:grid;text-align:left;padding:0 18px 16px;position:relative;align-items:center;transition:background .15s,border-color .15s}

@@ -15,6 +15,9 @@ assert(!html.includes('fetch('));
 assert(!/<(?:script|link|img)\b[^>]*\b(?:src|href)="(?!data:)/i.test(html));
 const home=await readFile('home/index.html','utf8');
 for(const page of [home,html]){
+  const styles=page.match(/\.product-logo\{[^}]+\}/g);
+  assert(styles.some(rule=>rule.includes('background:transparent')));
+  assert(styles.every(rule=>! /background(?:-color)?:(?!transparent)/.test(rule)));
   assert.deepEqual([...page.matchAll(/class="product-logo"[^>]+aria-label="([^"]+)"/g)].map(m=>m[1]),['Cubiio','Cubiio 2','Cubiio 3']);
 }
 assert(home.includes('name="color-scheme" content="dark"'));
