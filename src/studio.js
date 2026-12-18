@@ -240,10 +240,11 @@
     trigger.type='button';
     trigger.id='st-model';
     trigger.setAttribute('aria-haspopup','dialog');
-    const name=document.createElement('span');
-    name.textContent='Cubiio';
-    if(active==='1')trigger.append(name);
-    else trigger.append(name,active);
+    const wordmark=buttons[Number(active)-1].querySelector('.product-logo').cloneNode(true);
+    if(active==='1')wordmark.setAttribute('viewBox','0 0 178 52');
+    wordmark.setAttribute('aria-hidden','true');
+    trigger.setAttribute('aria-label',modelName(active)+' · '+switchLabel());
+    trigger.append(wordmark);
     logo.after(trigger);
     const menu=id('maintenance-menu');
     const hidden=document.createElement('div');

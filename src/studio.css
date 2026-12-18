@@ -10,7 +10,12 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 #studio button:focus-visible,#st-model:focus-visible{outline:3px solid #16869c;outline-offset:3px}
 #studio .st-bar{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.6px}
 #studio .st-bar svg{width:32px;height:32px}
-.dark .st-bar svg{filter:invert(1)}
+#app-logo{display:none!important}
+#studio .st-bar svg,#st-model .product-logo{color:#000;background:transparent}
+.dark #studio .st-bar svg,.dark #st-model .product-logo{color:#fff}
+#st-model .product-logo{width:102px;height:auto;display:block;flex:none}
+#st-model .product-logo[aria-label="Cubiio"]{width:81px}
+@media(max-width:540px){#st-model .product-logo{width:72px}#st-model .product-logo[aria-label="Cubiio"]{width:57px}}
 #studio .st-bar small{margin-right:auto}
 #studio strong{font-weight:650}
 #studio .st-bar button,#st-confirm button{min-width:40px;min-height:36px;padding:5px 10px;font-size:14px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}

@@ -23,6 +23,9 @@ for(const page of [home,html]){
 assert(home.includes('name="color-scheme" content="dark"'));
 assert(!/class="st-(desc|link)"|data-model="3"\]\{grid-template-columns/.test(html));
 assert(html.includes('cancelStudioSearch?.()'));
+assert(!home.match(/<svg class="mark"[\s\S]*?<\/svg>/)[0].includes('<rect'));
+assert(!html.match(/<div class="st-bar">[\s\S]*?<\/svg>/)[0].includes('<rect'));
+assert(script.includes("querySelector('.product-logo').cloneNode(true)"));
 const worker=await readFile('sw.js','utf8');
 new Script(worker);
 const manifest=JSON.parse(await readFile('manifest.webmanifest','utf8'));

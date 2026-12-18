@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.11';
+const version = '0.9.12';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const c2Controller=await read('c2-controller.js');
@@ -233,7 +233,7 @@ const html=(await read('shell.html'))
   .replaceAll('__VERSION__',version)
   .replace('__ICON__',encodeURIComponent(logo))
   .replace('/*STYLES*/',()=>readCss)
-  .replace('<!--BRAND-->',()=>logo)
+  .replace('<!--BRAND-->',()=>logo.replace(/<rect[^>]*\/>/,'').replace('fill="white"','fill="currentColor"'))
   .replace('/*STUDIO*/',()=>inflater+'\n'+ui.replace('/*MODELS*/null',JSON.stringify(models)))
   .replace('<!--NOTICES-->',()=>'<template id="studio-notices"><pre>'+notices.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></template>');
 const manifest=await read('manifest.webmanifest');
