@@ -163,8 +163,14 @@
   // Base64 payloads are compiled into this file, never fetched. Decode the active one only.
   async function loadModel(data){
     const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const parts=(await new Response(stream).text()).split('\0');
+    let decoded;
+    if(typeof DecompressionStream==='function'){
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      decoded=await new Response(stream).text();
+    }else{
+      decoded=new TextDecoder().decode(fflate.gunzipSync(bytes));
+    }
+    const parts=decoded.split('\0');
     if(parts.length!==2)throw Error('Invalid Studio module');
     return parts;
   }
@@ -219,9 +225,7 @@
       active=null;
       loading.hidden=true;
       render();
-      hint.textContent=(!window.DecompressionStream)
-        ?tr('瀏覽器不支援解壓縮，請更新瀏覽器。','Update your browser to support decompression.','ブラウザを更新してください。')
-        :tr('無法讀取內嵌機型，請重新下載完整的 index.html。','Download the complete index.html again.','index.html を再ダウンロードしてください。');
+      hint.textContent=tr('無法讀取內嵌機型，請重新下載完整的 index.html。','Download the complete index.html again.','index.html を再ダウンロードしてください。');
       dialog.showModal();
       return;
     }

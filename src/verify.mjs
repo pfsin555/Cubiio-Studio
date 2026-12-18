@@ -19,9 +19,12 @@ new Script(worker);
 const manifest=JSON.parse(await readFile('manifest.webmanifest','utf8'));
 assert.deepEqual(manifest.shortcuts.map(v=>v.name),['Cubiio','Cubiio 2','Cubiio 3']);
 const source=script.slice(script.indexOf('async function loadModel'),script.indexOf('function mount('));
-const load=new Function(source+';return loadModel')();
+const inflate=(await import('../src/vendor/fflate-0.8.2.min.js')).default;
+const load=new Function('fflate',source+';return loadModel')(inflate);
+const loadFallback=new Function('fflate','DecompressionStream',source+';return loadModel')(inflate,undefined);
 for(const [i,data] of specs.entries()){
   const parts=await load(data);
+  assert.deepEqual(await loadFallback(data),parts,'old browser gzip fallback');
   assert.equal(parts.length,2);
   assert.equal(parts.join('\0'),gunzipSync(Buffer.from(data,'base64')).toString());
   const [head,body]=parts;
@@ -60,4 +63,5 @@ for(const [i,data] of specs.entries()){
   console.log(manifest.shortcuts[i].name,'OK');
 }
 await assert.rejects(load(specs[0].slice(0,100)));
+await assert.rejects(loadFallback(specs[0].slice(0,100)));
 console.log('All three embedded modules verified');

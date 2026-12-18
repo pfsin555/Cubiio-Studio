@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = file => readFile(file, 'utf8');
-const version = '0.9.6';
+const version = '0.9.7';
 const projectManager = await read('projects.js');
 const customization=await read('customize.js');
 const c2Controller=await read('c2-controller.js');
@@ -221,13 +221,15 @@ const logo=pages[1].match(/<svg id="app-logo"[\s\S]*?<\/svg>/)[0]
   .replace('class="app-logo-tile"','fill="#151a1c"').replace('class="app-logo-mark"','fill="white"');
   const ui=(await read('studio.js')).replace('/*CUSTOMIZATION*/',customization+'\n'+c2Panel);
 new Script(ui);
+const inflater=await read('vendor/fflate-0.8.2.min.js');
+new Script(inflater);
 const readCss=await read('studio.css'), notices=await read('NOTICE.txt');
 const html=(await read('shell.html'))
   .replaceAll('__VERSION__',version)
   .replace('__ICON__',encodeURIComponent(logo))
   .replace('/*STYLES*/',()=>readCss)
   .replace('<!--BRAND-->',()=>logo)
-  .replace('/*STUDIO*/',()=>ui.replace('/*MODELS*/null',JSON.stringify(models)))
+  .replace('/*STUDIO*/',()=>inflater+'\n'+ui.replace('/*MODELS*/null',JSON.stringify(models)))
   .replace('<!--NOTICES-->',()=>'<template id="studio-notices"><pre>'+notices.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></template>');
 const manifest=await read('manifest.webmanifest');
 JSON.parse(manifest);
