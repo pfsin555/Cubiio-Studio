@@ -18,6 +18,16 @@ const worker=await readFile('sw.js','utf8');
 new Script(worker);
 const manifest=JSON.parse(await readFile('manifest.webmanifest','utf8'));
 assert.deepEqual(manifest.shortcuts.map(v=>v.name),['Cubiio','Cubiio 2','Cubiio 3']);
+// Install metadata works on custom HTTP/HTTPS hosts; workers only register in secure contexts.
+const installCode=script.slice(script.indexOf('// Optional installation files'),script.indexOf('  if(!active){',script.indexOf('// Optional installation files')));
+for(const [protocol,secure,linksExpected,workerExpected] of [['http:',false,2,0],['https:',true,2,1],['file:',true,0,0]]){
+  const links=[],workers=[];
+  const sandbox={location:{protocol},window:{isSecureContext:secure},document:{createElement:()=>({}),head:{append:el=>links.push(el)}},navigator:{serviceWorker:{register:(...args)=>{workers.push(args);return Promise.resolve()}}},console};
+  new Script(installCode).runInNewContext(sandbox);
+  assert.equal(links.length,linksExpected,protocol);
+  assert.equal(workers.length,workerExpected,protocol);
+  if(linksExpected)assert.deepEqual(links.map(x=>[x.rel,x.href]),[['manifest','./manifest.webmanifest'],['apple-touch-icon','./icon-192.png']]);
+}
 const source=script.slice(script.indexOf('async function loadModel'),script.indexOf('function mount('));
 const inflate=(await import('../src/vendor/fflate-0.8.2.min.js')).default;
 const load=new Function('fflate',source+';return loadModel')(inflate);

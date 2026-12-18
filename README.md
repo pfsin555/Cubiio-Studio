@@ -1,4 +1,4 @@
-# Cubiio Studio v0.9.7
+# Cubiio Studio v0.9.8
 
 [開啟 Cubiio Studio](https://pfsin555.github.io/Cubiio-Studio/)
 
@@ -13,8 +13,8 @@
 ## 使用與離線操作
 
 - 建議用新版桌面 Chrome 或 Edge，並允許需要的裝置或區域網路權限。能否連線取決於瀏覽器、作業系統及機台韌體。裝置仍需由使用者選擇並連線。
-- [下載單檔 index.html](https://github.com/pfsin555/Cubiio-Studio/blob/main/docs/index.html) 後可直接用新版瀏覽器開啟。三個機型都已內嵌，離線時也能第一次開啟任一機型。實機連線依瀏覽器的權限和裝置環境而定，建議從 HTTPS 網站操作。
-- GitHub Pages 版另提供安裝圖示和離線快取。透過瀏覽器安裝 Studio 後可從桌面開啟。
+- [下載單檔 index.html](https://github.com/pfsin555/Cubiio-Studio/blob/main/docs/index.html) 後可直接用新版瀏覽器開啟。三個機型都已內嵌，離線時也能第一次開啟任一機型。實機連線依瀏覽器、機型、網路及韌體而定。
+- 網站版另提供安裝圖示；安全來源另支援離線快取。透過瀏覽器安裝 Studio 後可從桌面開啟。
 - 三款機型共用明暗和語言偏好。機型專屬的加工設定、座標、檔案與連線程式分開處理。同一個分頁只啟動一套控制程式。畫布內容不會自動跨機型轉換。
 - 這個專案只部署 WebApp。更新 Studio 不會更新機台韌體。各機型的韌體和更新說明請參考 [cubiio1R](https://github.com/pfsin555/cubiio1R)、[cubiio2R](https://github.com/pfsin555/cubiio2R)、[cubiio3R](https://github.com/pfsin555/cubiio3R)。
 
@@ -26,7 +26,7 @@
 
 ## 自架主機
 
-只需提供 `docs/index.html` 即可開啟編輯器。安裝圖示及離線快取目前只在 GitHub Pages 啟用。建議公開網站使用 HTTPS。iPhone Safari 無法直接透過 Web Bluetooth 或 Web Serial 連線。Cubiio 2 和 Cubiio 3 的 Wi-Fi 控制需另測區域網路權限、跨來源存取及 HTTP / WebSocket 限制。若使用獨立 HTTP 主機，應先區分機台內建網頁和一般主機，避免自動連線到網站主機。
+只需提供 `docs/index.html` 即可開啟編輯器。若機台透過 HTTP／WebSocket 通訊，可使用同網路的 HTTP 自架網站；要顯示主畫面圖示，請一併放入下列部署檔案。一般 HTTP 網域無法使用 service worker 離線快取。iPhone Safari 無法直接透過 Web Bluetooth 或 Web Serial 連線。Cubiio 2 和 Cubiio 3 的 Wi-Fi 控制需另測區域網路權限、跨來源存取及 HTTP / WebSocket 限制。若使用獨立 HTTP 主機，應先區分機台內建網頁和一般主機，避免自動連線到網站主機。
 
 ## 維護與部署
 
@@ -44,3 +44,5 @@ node src/verify.mjs
 更新時一併檢查 `src/build.mjs` 的整合點、Studio 版本及授權聲明，重新建置及測試後提交 `src/` 與 `docs/`。快取以內容雜湊區分。測試涵蓋單檔依賴檢查、三個內嵌模組解壓、截斷檔案拒絕、原始腳本語法、加工尺寸邊界與各機型專案控制項。實機連線與加工需另行驗證。
 
 原始授權見 [NOTICE](src/NOTICE.txt)。各機型內嵌的第三方授權聲明保留於對應模組。
+
+自架網站可將 `docs/index.html`、`manifest.webmanifest`、`icon.svg`、`icon-192.png`、`icon-512.png` 與 `sw.js` 放在同一目錄。iPhone Safari 可使用「加入主畫面」；一般 HTTP 網域無法註冊 service worker，因此沒有離線快取。單獨的 `index.html` 仍可運作。

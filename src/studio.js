@@ -144,15 +144,15 @@
     else if(root.classList.contains('dark')!==(theme.value==='dark'))id('theme-toggle').click();
     refreshPrefs();
   };
-  // GitHub Pages installation extras. Local copies are fully self-contained.
-  if(location.hostname.endsWith('.github.io') && isSecureContext){
+  // Optional installation files beside the self-contained page.
+  if(location.protocol==='https:' || location.protocol==='http:'){
     for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png']]){
       const link=document.createElement('link');
       link.rel=rel;
       link.href='./'+file;
       document.head.append(link);
     }
-    if('serviceWorker' in navigator)
+    if(window.isSecureContext && 'serviceWorker' in navigator)
       navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
         .catch(err=>console.warn('Studio offline cache unavailable',err));
   }

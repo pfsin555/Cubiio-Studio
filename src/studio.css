@@ -185,9 +185,3 @@ html:not(.st-live) #studio::backdrop{background:transparent}
 .studio-guide-axis text{fill:currentColor;stroke:none;font-size:10px;font-weight:700}
 @media(max-width:650px){.studio-guide-orientations{grid-template-columns:1fr}}
 @media(max-width:650px){.studio-guide-cards{grid-template-columns:1fr}.studio-guide-figure{align-items:flex-start;flex-direction:column}}
-/* Cycle through the three Cubiio 3 configurations in the model selector. */
-#studio .st-c3-pose{animation:st-c3-cycle 9s infinite;opacity:0}
-#studio .st-c3-linear{animation-delay:3s}
-#studio .st-c3-rotary{animation-delay:6s}
-@keyframes st-c3-cycle{0%,30%{opacity:1}33%,97%{opacity:0}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#studio .st-c3-pose{animation:none;opacity:0}#studio .st-c3-module{opacity:1}}
