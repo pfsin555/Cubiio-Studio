@@ -19,11 +19,9 @@ foreach (array('1', '2', '3') as $model) {
     }
     $result['models'][$model] = $files;
 }
-$flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
-if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) $flags |= constant('JSON_INVALID_UTF8_SUBSTITUTE');
-$json = json_encode($result, $flags);
+$json = json_encode($result);
 if ($json === false) {
-    http_response_code(500);
+    header('HTTP/1.1 500 Internal Server Error');
     echo '{"error":"encoding"}';
 } else {
     echo $json;
